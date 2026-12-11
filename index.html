@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LifeQuest</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#0B0B12;--panel:#14141F;--panel2:#1A1A28;--edge:#26263A;--text:#EAE8F2;--muted:#8A88A0;--gold:#F5B94B;}
+*{box-sizing:border-box;}html,body{margin:0;padding:0;background:var(--bg);}
+.lq-root{min-height:100vh;color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;padding:20px 16px 64px;position:relative;overflow-x:hidden;background:radial-gradient(1100px 500px at 80% -10%,rgba(201,155,255,.08),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(127,183,255,.06),transparent 60%),var(--bg);}
+.lq-wrap{max-width:1180px;margin:0 auto;position:relative;z-index:2;}
+.px{font-family:'Silkscreen',monospace;letter-spacing:.02em;}
+.lq-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+.lq-logo{font-family:'Silkscreen',monospace;font-size:22px;color:var(--gold);text-shadow:0 0 18px rgba(245,185,75,.35);}
+.lq-logo span{color:var(--text);}
+.lq-date{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:10px;}
+.ember{position:fixed;bottom:-10px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;animation:riseUp linear infinite;}
+@keyframes riseUp{0%{transform:translateY(0) translateX(0);opacity:0;}10%{opacity:.5;}90%{opacity:.25;}100%{transform:translateY(-105vh) translateX(30px);opacity:0;}}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:14px;padding:16px;position:relative;animation:panelIn .5s cubic-bezier(.2,.9,.3,1.1) both;}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+.panel-title{display:flex;align-items:center;gap:8px;font-family:'Silkscreen',monospace;font-size:11px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.panel-title .dot{width:6px;height:6px;border-radius:2px;background:var(--gold);box-shadow:0 0 8px var(--gold);}
+.grid{display:grid;gap:14px;}
+.g-energy{grid-template-columns:repeat(4,1fr);}
+.g-main{grid-template-columns:320px 1fr 300px;margin-top:14px;}
+.g-bottom{grid-template-columns:1fr 1fr 1fr;margin-top:14px;}
+@media(max-width:1000px){.g-energy{grid-template-columns:repeat(2,1fr);}.g-main,.g-bottom{grid-template-columns:1fr;}}
+.cond-strip{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;border:1px solid var(--edge);background:linear-gradient(180deg,var(--panel2),var(--panel));margin-bottom:14px;flex-wrap:wrap;}
+.cond-label{font-family:'Silkscreen',monospace;font-size:12px;}
+.cond-note{font-size:12px;color:var(--muted);}
+.energy-card{border-radius:14px;padding:14px;border:1px solid var(--edge);background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.15));}
+.energy-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.energy-name{font-family:'Silkscreen',monospace;font-size:11px;}
+.energy-val{font-family:'Silkscreen',monospace;font-size:12px;}
+.seg-row{display:flex;gap:3px;margin:6px 0 8px;}
+.seg{flex:1;height:9px;border-radius:2px;background:#23233555;border:1px solid #ffffff10;cursor:pointer;transition:transform .08s;}
+.seg:hover{transform:scaleY(1.4);}
+.energy-tip{font-size:11px;color:var(--muted);line-height:1.4;min-height:44px;}
+.energy-btns{display:flex;gap:6px;margin-top:8px;}
+.avatar-stage{height:210px;border-radius:12px;border:1px solid var(--edge);margin-bottom:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 65%,color-mix(in srgb,var(--cls) 12%,transparent),transparent 70%),repeating-linear-gradient(0deg,#ffffff03 0 2px,transparent 2px 4px),#0C1018;}
+.sprite-idle{position:relative;z-index:3;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--cls) 60%,transparent));}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.aura{position:absolute;border-radius:50%;z-index:1;left:50%;top:50%;translate:-50% -50%;}
+.aura1{width:150px;height:150px;background:radial-gradient(circle,var(--cls) 0%,transparent 65%);opacity:.3;animation:pulse 3s ease-in-out infinite;}
+.aura2{width:195px;height:195px;border:1px dashed var(--cls);opacity:.55;animation:spin 14s linear infinite;}
+.aura3{width:172px;height:172px;border:2px solid var(--cls);opacity:.3;animation:spin 9s linear infinite reverse;}
+.orbit{position:absolute;width:195px;height:195px;left:50%;top:50%;translate:-50% -50%;animation:spin 6s linear infinite;z-index:2;}
+.orbit i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--cls);box-shadow:0 0 10px var(--cls);}
+.orbit i:nth-child(1){top:0;left:50%;}.orbit i:nth-child(2){bottom:8%;left:12%;}.orbit i:nth-child(3){bottom:8%;right:12%;}
+.frame-gold{position:absolute;inset:6px;border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 22px rgba(245,185,75,.35) inset;z-index:4;pointer-events:none;animation:framePulse 2.5s ease-in-out infinite;}
+@keyframes framePulse{0%,100%{opacity:.8;}50%{opacity:1;}}
+.stage-badge{position:absolute;top:10px;left:10px;z-index:5;font-family:'Silkscreen',monospace;font-size:10px;padding:3px 8px;border-radius:6px;background:#000a;border:1px solid var(--cls);color:var(--cls);}
+.crown{position:absolute;top:8px;right:10px;z-index:5;font-size:18px;filter:drop-shadow(0 0 8px var(--gold));}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.25;}50%{transform:scale(1.12);opacity:.45;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.aura1,.aura2,.aura3,.orbit,.sprite-idle,.ember,.frame-gold,.boss-hp-fill,.press-start{animation:none!important;}}
+.player-name{font-size:20px;font-weight:700;background:transparent;border:none;color:var(--text);width:100%;font-family:inherit;}
+.player-name:focus{outline:1px dashed var(--gold);border-radius:4px;}
+.class-line{font-size:12px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lvl-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.rank-badge{font-family:'Silkscreen',monospace;font-size:20px;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:2px 10px;box-shadow:0 0 14px rgba(245,185,75,.25) inset;}
+.xp-bar{height:12px;border-radius:6px;background:#23233566;border:1px solid #ffffff12;overflow:hidden;margin-top:8px;}
+.xp-fill{height:100%;background:linear-gradient(90deg,#F5B94B,#FF9F5A,#F5B94B);background-size:200% 100%;animation:shimmer 3s linear infinite;box-shadow:0 0 12px rgba(245,185,75,.5);transition:width .5s cubic-bezier(.2,.9,.3,1.2);}
+@keyframes shimmer{to{background-position:200% 0;}}
+.xp-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px;font-family:'Silkscreen',monospace;}
+.coin-row{margin-top:12px;display:flex;align-items:center;gap:8px;font-family:'Silkscreen',monospace;font-size:13px;color:var(--gold);}
+.rank-ladder{display:flex;gap:6px;margin-top:12px;}
+.rank-step{flex:1;text-align:center;padding:6px 0 4px;border-radius:8px;border:1px solid var(--edge);font-family:'Silkscreen',monospace;font-size:12px;color:#55536a;}
+.rank-step.reached{color:var(--gold);border-color:#F5B94B55;background:#F5B94B10;}
+.rank-step.current{color:#1a1408;background:linear-gradient(180deg,#F5B94B,#E09A2D);border-color:transparent;box-shadow:0 0 14px rgba(245,185,75,.4);}
+.rank-step small{display:block;font-size:8px;margin-top:2px;opacity:.8;}
+.stat-line{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;}
+.stat-name{width:70px;color:var(--muted);}
+.stat-track{flex:1;height:7px;border-radius:4px;background:#23233566;overflow:hidden;}
+.stat-fillbar{height:100%;border-radius:4px;transition:width .4s;}
+.stat-num{width:56px;text-align:right;font-family:'Silkscreen',monospace;font-size:10px;}
+.quote-box{margin-top:14px;padding:12px;border-radius:10px;border:1px dashed var(--edge);background:#ffffff03;font-size:13px;line-height:1.45;font-style:italic;color:#C9C7DA;}
+.quote-by{display:block;margin-top:6px;font-style:normal;font-size:11px;color:var(--muted);font-family:'Silkscreen',monospace;}
+.quest{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--edge);background:#ffffff04;margin-bottom:8px;transition:background .3s;}
+.quest.done{opacity:.45;}.quest.just-done{animation:flash .6s ease;}
+@keyframes flash{0%{background:#F5B94B33;transform:scale(1.02);}100%{background:#ffffff04;transform:scale(1);}}
+.quest-check{width:22px;height:22px;border-radius:6px;border:1px solid var(--edge);background:#0008;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;margin-top:2px;color:var(--text);}
+.quest-check:hover{border-color:var(--gold);}
+.quest-body{flex:1;min-width:0;}.quest-title{font-size:14px;}
+.quest-why{font-size:11px;color:#6d6b85;margin-top:4px;line-height:1.4;}
+.quest-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;margin-top:4px;align-items:center;}
+.tag{padding:1px 7px;border-radius:6px;font-size:10px;font-family:'Silkscreen',monospace;}
+.xp-chip{font-family:'Silkscreen',monospace;font-size:11px;color:var(--gold);flex:none;margin-top:2px;}
+.quest-del,.quest-swap{background:none;border:none;color:#55536a;cursor:pointer;font-size:14px;padding:2px;}
+.quest-del:hover{color:#FF6B81;}.quest-swap:hover{color:var(--gold);}
+.add-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.inp{background:#0B0B14;border:1px solid var(--edge);border-radius:8px;color:var(--text);padding:8px 10px;font-family:inherit;font-size:13px;}
+.inp:focus{outline:none;border-color:var(--gold);}.inp-grow{flex:1;min-width:120px;}select.inp{cursor:pointer;}
+.btn{background:linear-gradient(180deg,#2A2A3E,#20202F);border:1px solid var(--edge);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:'Silkscreen',monospace;font-size:11px;transition:all .12s;}
+.btn:hover{border-color:var(--gold);color:var(--gold);}
+.btn-gold{background:linear-gradient(180deg,#F5B94B,#E09A2D);color:#1a1408;border:none;}
+.btn-gold:hover{color:#000;filter:brightness(1.08);}
+.btn-red{border-color:#FF6B8155;color:#FF9FB0;}.btn-red:hover{border-color:#FF6B81;color:#FF6B81;}
+.btn-mini{padding:4px 9px;font-size:10px;}.btn:disabled{opacity:.35;cursor:not-allowed;}
+.lang-btn{background:none;border:1px solid var(--edge);border-radius:8px;cursor:pointer;padding:4px 10px;font-family:'Silkscreen',monospace;font-size:11px;color:var(--muted);transition:all .12s;}
+.lang-btn.active{border-color:var(--gold);background:#F5B94B22;color:var(--gold);}
+.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-row{display:flex;gap:8px;align-items:center;}
+.em-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.em-btn{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;border:1px solid var(--edge);background:#ffffff04;cursor:pointer;color:var(--text);font-family:inherit;font-size:12px;text-align:left;transition:all .12s;}
+.em-btn:hover{transform:translateY(-1px);border-color:#ffffff30;}
+.em-delta{margin-left:auto;font-family:'Silkscreen',monospace;font-size:10px;}
+.habit{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:#ffffff04;margin-bottom:8px;}
+.streak{font-family:'Silkscreen',monospace;font-size:11px;color:#FF9F5A;}
+.shop-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--edge);background:#ffffff04;margin-bottom:8px;}
+.toast{position:fixed;left:50%;top:26px;transform:translateX(-50%);background:linear-gradient(180deg,#F5B94B,#E09A2D);color:#1a1408;font-family:'Silkscreen',monospace;font-size:14px;padding:12px 22px;border-radius:12px;box-shadow:0 8px 40px rgba(245,185,75,.45);z-index:50;animation:pop .4s cubic-bezier(.2,1.4,.4,1);max-width:90vw;text-align:center;}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0;}to{transform:translateX(-50%) scale(1);opacity:1;}}
+.notice{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid #FF6B8155;background:#FF6B8115;color:#FFB4C0;font-size:13px;margin-bottom:14px;}
+.small-note{font-size:11px;color:#55536a;margin-top:10px;}
+.empty{color:var(--muted);font-size:13px;padding:8px 2px;}
+.boss-panel{border-color:#FF6B8144;}
+.boss-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.boss-skull{font-size:38px;filter:drop-shadow(0 0 12px #FF6B81);animation:bossFloat 2.6s ease-in-out infinite;}
+@keyframes bossFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-5px) rotate(3deg);}}
+.boss-name{font-family:'Silkscreen',monospace;font-size:15px;color:#FF9FB0;}
+.boss-desc{font-size:13px;color:var(--muted);margin-top:2px;}
+.boss-hp{height:16px;border-radius:8px;background:#2A1220;border:1px solid #FF6B8133;overflow:hidden;margin-top:12px;}
+.boss-hp-fill{height:100%;background:linear-gradient(90deg,#FF6B81,#FF9F5A,#FF6B81);background-size:200% 100%;animation:shimmer 2.4s linear infinite;transition:width .6s cubic-bezier(.2,.9,.3,1.2);}
+.boss-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-family:'Silkscreen',monospace;}
+.boss-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px;}
+.boss-opt{border:1px solid var(--edge);border-radius:12px;padding:12px;background:#ffffff04;cursor:pointer;transition:all .13s;}
+.boss-opt:hover{border-color:#FF6B81;transform:translateY(-2px);}
+.boss-opt-name{font-family:'Silkscreen',monospace;font-size:11px;color:#FF9FB0;}
+.boss-opt-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;}
+.boss-opt-meta{font-size:10px;color:#6d6b85;margin-top:6px;font-family:'Silkscreen',monospace;}
+.intro{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:panelIn .7s both;}
+.intro-logo{font-family:'Silkscreen',monospace;font-size:clamp(34px,8vw,64px);color:var(--gold);text-shadow:0 0 34px rgba(245,185,75,.5);letter-spacing:.04em;}
+.intro-logo span{color:var(--text);}
+.intro-heroes{display:flex;gap:10px;margin:34px 0 30px;flex-wrap:wrap;justify-content:center;}
+.intro-hero{animation:bob 3.2s ease-in-out infinite;display:inline-block;}
+.intro-hero:nth-child(2){animation-delay:.3s;}.intro-hero:nth-child(3){animation-delay:.6s;}
+.intro-hero:nth-child(4){animation-delay:.9s;}.intro-hero:nth-child(5){animation-delay:1.2s;}.intro-hero:nth-child(6){animation-delay:1.5s;}
+.intro-quote{max-width:560px;font-size:17px;line-height:1.65;color:#C9C7DA;font-style:italic;}
+.intro-sub{margin-top:10px;font-size:13px;color:var(--muted);}
+.lang-intro{display:flex;gap:12px;margin-top:28px;justify-content:center;}
+.lang-intro-btn{background:linear-gradient(180deg,#1A1A28,#14141F);border:2px solid var(--edge);border-radius:12px;cursor:pointer;padding:11px 26px;font-family:'Silkscreen',monospace;font-size:13px;color:var(--muted);transition:all .15s;}
+.lang-intro-btn.active{border-color:var(--gold);color:var(--gold);background:#F5B94B18;box-shadow:0 0 18px rgba(245,185,75,.2);}
+.lang-intro-btn:hover{border-color:var(--gold);color:var(--gold);}
+.press-start{margin-top:28px;font-size:15px;padding:14px 34px;animation:blinkStart 1.6s step-end infinite;}
+@keyframes blinkStart{0%,60%{opacity:1;}61%,100%{opacity:.55;}}
+.ob-wrap{max-width:760px;margin:40px auto 0;}
+.ob-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--edge);border-radius:18px;padding:28px;animation:panelIn .5s both;}
+.ob-q{font-size:19px;font-weight:600;margin-bottom:18px;}
+.ob-opts{display:grid;gap:10px;grid-template-columns:1fr 1fr;}
+@media(max-width:640px){.ob-opts{grid-template-columns:1fr;}}
+.ob-opt{padding:14px;border-radius:12px;border:1px solid var(--edge);background:#ffffff04;cursor:pointer;color:var(--text);font-family:inherit;font-size:14px;text-align:left;transition:all .12s;}
+.ob-opt:hover{border-color:var(--gold);transform:translateY(-1px);}
+.ob-progress{display:flex;gap:6px;margin-bottom:20px;}
+.ob-tick{height:5px;flex:1;border-radius:3px;background:#26263A;}
+.ob-tick.on{background:var(--gold);box-shadow:0 0 8px rgba(245,185,75,.5);}
+.class-card{border:1px solid var(--edge);border-radius:14px;padding:16px;background:#ffffff04;cursor:pointer;transition:all .15s;position:relative;}
+.class-card:hover{transform:translateY(-2px);border-color:var(--cc);box-shadow:0 6px 24px #0006;}
+.class-card.selected{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc);}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+@media(max-width:640px){.class-grid{grid-template-columns:1fr;}}
+.cc-head{display:flex;align-items:center;gap:12px;}
+.cc-name{font-family:'Silkscreen',monospace;font-size:14px;color:var(--cc);}
+.cc-tag{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+.cc-focus{font-size:11px;color:#6d6b85;margin-top:6px;}
+.rec-star{position:absolute;top:10px;right:12px;font-family:'Silkscreen',monospace;font-size:9px;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;border-radius:6px;background:#00000088;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  var native=window.storage||null,nativeBroken=false,mem={},ls=null;
+  try{ls=window.localStorage;ls.setItem("__lq_t","1");ls.removeItem("__lq_t");}catch(e){ls=null;}
+  function fbGet(k){var v=ls?ls.getItem("lq:"+k):(k in mem?mem[k]:null);return v==null?null:{key:k,value:v};}
+  function fbSet(k,v){if(ls)ls.setItem("lq:"+k,String(v));else mem[k]=String(v);return{key:k,value:v};}
+  function fbDel(k){if(ls)ls.removeItem("lq:"+k);else delete mem[k];return{key:k,deleted:true};}
+  window.lqStorage={
+    get:async function(k){if(native&&!nativeBroken){try{var r=await native.get(k);if(r&&typeof r.value!=="undefined")return r;var fb=fbGet(k);if(fb)return fb;return r;}catch(e){var fb2=fbGet(k);if(fb2)return fb2;return null;}}return fbGet(k);},
+    set:async function(k,v){if(native&&!nativeBroken){try{var r=await native.set(k,v);if(r&&(typeof r.value!=="undefined"||r.key)){fbSet(k,v);return r;}throw new Error("bad");}catch(e){nativeBroken=true;console.warn("LifeQuest: switching to local save.");}}return fbSet(k,v);},
+    delete:async function(k){if(native&&!nativeBroken){try{await native.delete(k);}catch(e){nativeBroken=true;}}return fbDel(k);}
+  };
+})();
+</script>
+<script type="text/babel" data-presets="env,react">
+const {useState,useEffect,useRef,useMemo}=React;
+
+/* ── UI TRANSLATIONS ─────────────────────────────────────────────── */
+const UI={
+en:{
+  logoSub:"QUEST",
+  introQuote:'"Life is a game. The hardest one there is — no tutorial, no save scumming, one playthrough. Most people never realize they\'re playing. You just did."',
+  introSub:"Choose a class. Take quests. Level up the character called you.",
+  pressStart:"▶ PRESS START",
+  qLabel:"QUESTION",of:"OF",
+  chooseClass:"CHOOSE YOUR CLASS",pickNewPath:"Pick a new path.",allPaths:"All paths are open to you.",
+  basedOn:"Based on your answers, these paths suit you.",seeAll:"See all classes",
+  classesAvail:"classes available",continueBtn:"Continue →",
+  createChar:"CREATE YOUR CHARACTER",charName:"Character name",
+  startLevel:"Starting level (your character evolves every 5 levels)",
+  stageAt:"Stage at level",rank:"Rank",beginJourney:"Begin the journey",
+  back:"← Back",cancel:"Cancel",changeClass:"Change class",playerId:"PLAYER ID",
+  evolvesAt:"evolves at Lv",finalForm:"final form",
+  musicOn:"🔊 Music on",musicOff:"🔇 Music off",
+  condPrefix:"⚡ CONDITION:",
+  condNote:"Your four bars average {avg}/10. Every quest costs 1 Focus (physical quests also cost 1 HP). Restore with the Energy Menu — sleep regenerates +2 overnight.",
+  PEAK:"PEAK",STEADY:"STEADY",WORN:"WORN",EXHAUSTED:"EXHAUSTED",
+  masteryRadar:"MASTERY RADAR",areaLevels:"area levels 0–10",
+  masteryNote:"Level 10 in one area takes 30,000 XP — that\'s years of consistent work. The pentagon of a true master is earned, not clicked.",
+  energyMenu:"ENERGY MENU",xpChart:"XP · LAST 10 DAYS",
+  bossFight:"BOSS FIGHT",bossSubtitle:"Victory +100 XP · Defeat −40 XP",
+  todayMainQuests:"Today\'s Main Quests",swapsLeft:"swaps left",
+  strikeToday:"Struck today ✔",strikeBtn:"⚔ Strike!",retreatBtn:"Retreat",summonBtn:"Summon a boss",
+  noBoss:"No active boss. Summon one to turn a real-life challenge into a high-stakes fight — big XP if you win, real losses if you don\'t.",
+  bossCustom:"Or name your own boss…",bossSubmit:"Summon",
+  bossNote:"One strike per day: do the boss\'s demand in real life, then strike. Fail the deadline or retreat: −40 XP. Victory: +100 XP and 50 coins.",
+  bossHp:"BOSS HP",daysLeft:"days left",
+  sideQuests:"SIDE QUESTS",generate:"🎲 Generate",
+  emptyQuests:"Roll the dice to auto-generate a quest, or write your own below.",
+  writeOwn:"Write your own quest…",xpNote:"XP is set by difficulty — earned, never assigned.",
+  dailyHabits:"DAILY HABITS",generateHabit:"🎲 Generate",
+  emptyHabits:"Roll the dice for a habit suggestion, or add your own.",
+  newHabit:"New habit…",habitNote:"Each check earns +10 Core XP. Miss a day and the streak resets.",
+  rewardShop:"REWARD SHOP",newReward:"New reward…",
+  coinNote:"You earn 1 coin per 2 XP. Spend them guilt-free — that\'s the whole point.",
+  addBtn:"Add",doneToday:"done today",streakLabel:"day streak",
+  questNote:"Main quests reset daily. Unfinished quests cost 5 coins each and −1 Motivation the next morning. Up to 3 swaps per day.",
+  rankNext:"Rank {r} at level {lvl} · Boss record: {w}W / {l}L",
+  path:"Path:",evolution:"EVOLUTION!",levelUp:"LEVEL UP!",
+  strikes:"strikes",days:"days",
+  easy:"Easy",medium:"Medium",hard:"Hard",
+  physical:"Physical",psyche:"Psyche",intel:"Intel",craft:"Craft",spiritual:"Spiritual",core:"Core",
+  coins:"coins",xpUnit:"XP",fitBadge:"★ FIT",dismiss:"×",
+},
+de:{
+  logoSub:"QUEST",
+  introQuote:'"Das Leben ist ein Spiel. Das schwerste überhaupt — kein Tutorial, kein Neuladen, nur einen Durchgang. Die meisten Menschen merken nie, dass sie spielen. Du gerade schon."',
+  introSub:"Wähle eine Klasse. Nimm Quests an. Level auf — den Charakter namens du.",
+  pressStart:"▶ STARTE JETZT",
+  qLabel:"FRAGE",of:"VON",
+  chooseClass:"WÄHLE DEINE KLASSE",pickNewPath:"Wähle einen neuen Weg.",allPaths:"Alle Wege stehen dir offen.",
+  basedOn:"Basierend auf deinen Antworten passen diese Klassen zu dir.",seeAll:"Alle Klassen anzeigen",
+  classesAvail:"Klassen verfügbar",continueBtn:"Weiter →",
+  createChar:"ERSTELLE DEINEN CHARAKTER",charName:"Charaktername",
+  startLevel:"Startstufe (dein Charakter entwickelt sich alle 5 Stufen weiter)",
+  stageAt:"Stufe bei Level",rank:"Rang",beginJourney:"Die Reise beginnen",
+  back:"← Zurück",cancel:"Abbrechen",changeClass:"Klasse wechseln",playerId:"SPIELER-PROFIL",
+  evolvesAt:"Entwicklung bei Stufe",finalForm:"Endform",
+  musicOn:"🔊 Musik an",musicOff:"🔇 Musik aus",
+  condPrefix:"⚡ ZUSTAND:",
+  condNote:"Deine vier Balken ergeben im Schnitt {avg}/10. Jede Quest kostet 1 Fokus (Körper-Quests auch 1 HP). Energie-Menü zum Auffüllen — Schlaf regeneriert +2 über Nacht.",
+  PEAK:"SPITZE",STEADY:"STABIL",WORN:"ERSCHÖPFT",EXHAUSTED:"AUSGELAUGT",
+  masteryRadar:"MEISTERSCHAFTS-RADAR",areaLevels:"Bereichs-Levels 0–10",
+  masteryNote:"Level 10 in einem Bereich benötigt 30.000 EP — das sind Jahre konsequenter Arbeit. Das Pentagon eines wahren Meisters wird verdient, nicht geklickt.",
+  energyMenu:"ENERGIE-MENÜ",xpChart:"EP · LETZTE 10 TAGE",
+  bossFight:"BOSSKAMPF",bossSubtitle:"Sieg +100 EP · Niederlage −40 EP",
+  todayMainQuests:"Heutige Hauptquests",swapsLeft:"Wechsel übrig",
+  strikeToday:"Heute angegriffen ✔",strikeBtn:"⚔ Angreifen!",retreatBtn:"Rückzug",summonBtn:"Boss beschwören",
+  noBoss:"Kein aktiver Boss. Beschwöre einen, um eine Herausforderung in einen Kampf mit hohem Einsatz zu verwandeln.",
+  bossCustom:"Oder nenne deinen eigenen Boss…",bossSubmit:"Beschwören",
+  bossNote:"Ein Treffer pro Tag: Erfülle die Anforderung im echten Leben, dann greif an. Deadline verpassen oder Rückzug: −40 EP. Sieg: +100 EP und 50 Münzen.",
+  bossHp:"BOSS-HP",daysLeft:"Tage übrig",
+  sideQuests:"NEBENQUESTS",generate:"🎲 Generieren",
+  emptyQuests:"Würfle für eine Quest oder schreibe deine eigene unten.",
+  writeOwn:"Eigene Quest schreiben…",xpNote:"EP wird durch Schwierigkeit bestimmt — verdient, nie zugeteilt.",
+  dailyHabits:"TÄGLICHE GEWOHNHEITEN",generateHabit:"🎲 Generieren",
+  emptyHabits:"Würfle für eine Gewohnheits-Empfehlung oder füge deine eigene hinzu.",
+  newHabit:"Neue Gewohnheit…",habitNote:"Jeder Haken bringt +10 Kern-EP. Einen Tag verpassen und die Serie beginnt von vorn.",
+  rewardShop:"BELOHNUNGSLADEN",newReward:"Neue Belohnung…",
+  coinNote:"Du verdienst 1 Münze pro 2 EP. Gib sie ohne schlechtes Gewissen aus — das ist der Sinn.",
+  addBtn:"Hinzufügen",doneToday:"heute erledigt",streakLabel:"Tage-Serie",
+  questNote:"Hauptquests werden täglich zurückgesetzt. Unerledigte Quests kosten 5 Münzen und −1 Motivation am nächsten Morgen. Bis zu 3 Wechsel pro Tag.",
+  rankNext:"Rang {r} bei Level {lvl} · Boss-Bilanz: {w}S / {l}N",
+  path:"Pfad:",evolution:"ENTWICKLUNG!",levelUp:"AUFGESTIEGEN!",
+  strikes:"Treffer",days:"Tage",
+  easy:"Leicht",medium:"Mittel",hard:"Schwer",
+  physical:"Körper",psyche:"Psyche",intel:"Intellekt",craft:"Handwerk",spiritual:"Spirituell",core:"Kern",
+  coins:"Münzen",xpUnit:"EP",fitBadge:"★ PASSEND",dismiss:"×",
+}};
+
+/* ── AREA / DIFF / COND ──────────────────────────────────────────── */
+const AREA_KEYS=["Physical","Psyche","Intel","Craft","Spiritual","Core"];
+const AREA_COLORS={Physical:"#FF6B81",Psyche:"#C99BFF",Intel:"#7FB7FF",Craft:"#F5B94B",Spiritual:"#6BE58E",Core:"#FF9F5A"};
+const AREA_THRESH=[0,100,300,700,1500,3000,5500,9000,14000,21000,30000];
+function areaLabel(key,lang){return UI[lang][key.toLowerCase()]||key;}
+function areaLevel(xp){let lv=0;for(let i=1;i<AREA_THRESH.length;i++){if(xp>=AREA_THRESH[i])lv=i;else break;}if(lv>=10)return 10;const lo=AREA_THRESH[lv],hi=AREA_THRESH[lv+1];return lv+(xp-lo)/(hi-lo);}
+const DIFF_KEYS={easy:{xp:10},medium:{xp:20},hard:{xp:35}};
+function diffLabel(k,lang){return UI[lang][k]||k;}
+const COND_TIERS=[{min:8,key:"PEAK",mult:1.2,color:"#6BE58E"},{min:5,key:"STEADY",mult:1.0,color:"#F5B94B"},{min:3,key:"WORN",mult:0.85,color:"#FF9F5A"},{min:0,key:"EXHAUSTED",mult:0.7,color:"#FF6B81"}];
+function conditionOf(e){const avg=(e.hp+e.mood+e.focus+e.motivation)/4;return Object.assign({avg},COND_TIERS.find(t=>avg>=t.min));}
+
+/* ── ENERGY ──────────────────────────────────────────────────────── */
+const ENERGY_META_DATA={
+  hp:{icon:"❤️",color:"#FF6B81",en:{label:"HP",desc:"Physical energy. Spent by physical quests, restored by food, naps, rest."},de:{label:"HP",desc:"Körperliche Energie. Durch Körper-Quests verbraucht, durch Essen, Nickerchen und Ruhe wiederhergestellt."}},
+  mood:{icon:"🎭",color:"#6BE58E",en:{label:"Mood",desc:"Emotional state. Restored by walks, music, sunlight."},de:{label:"Stimmung",desc:"Emotionaler Zustand. Durch Spaziergänge, Musik und Sonnenlicht wiederhergestellt."}},
+  focus:{icon:"🔮",color:"#7FB7FF",en:{label:"Focus",desc:"Mental energy. Every quest costs 1 Focus. Restored by breaks and order."},de:{label:"Fokus",desc:"Mentale Energie. Jede Quest kostet 1 Fokus. Durch Pausen und Ordnung wiederhergestellt."}},
+  motivation:{icon:"💎",color:"#C99BFF",en:{label:"Motivation",desc:"Drive. Drained by doomscrolling and missed quests, fed by small wins."},de:{label:"Motivation",desc:"Antrieb. Durch Endlos-Scrollen und verpasste Quests verringert, durch kleine Erfolge genährt."}},
+};
+function getEnergyMeta(lang){return Object.fromEntries(Object.entries(ENERGY_META_DATA).map(([k,v])=>([k,{icon:v.icon,color:v.color,...v[lang]}])));}
+const ENERGY_MENU_DATA=[
+  {en:"Food",de:"Essen",stat:"hp",delta:+1,icon:"🍜"},
+  {en:"Nap",de:"Nickerchen",stat:"hp",delta:+2,icon:"😴"},
+  {en:"Stretch",de:"Dehnen",stat:"hp",delta:+1,icon:"🧘"},
+  {en:"Walk",de:"Spaziergang",stat:"mood",delta:+1,icon:"🚶"},
+  {en:"Music",de:"Musik",stat:"mood",delta:+1,icon:"🎧"},
+  {en:"Sunlight",de:"Sonnenlicht",stat:"mood",delta:+1,icon:"☀️"},
+  {en:"Break, 10 min",de:"Pause, 10 min",stat:"focus",delta:+1,icon:"☕"},
+  {en:"Tidy desk",de:"Schreibtisch aufräumen",stat:"focus",delta:+1,icon:"🧹"},
+  {en:"Small win",de:"Kleiner Erfolg",stat:"motivation",delta:+1,icon:"✅"},
+  {en:"Doomscroll",de:"Endlos-Scrollen",stat:"motivation",delta:-1,icon:"📱"},
+];
+function getEnergyMenu(lang){return ENERGY_MENU_DATA.map(i=>Object.assign({},i,{name:i[lang]}));}
+
+/* ── ONBOARDING QUESTIONS ────────────────────────────────────────── */
+const OB_Q={
+en:[
+  {q:"What do you most want to level up right now?",options:[
+    {label:"Strength & fitness",scores:{warrior:3,samurai:1}},{label:"Calm & mental clarity",scores:{cultivator:3,samurai:1}},
+    {label:"Learning & studies",scores:{scholar:3}},{label:"Money & career",scores:{merchant:3}},
+    {label:"Projects & skills",scores:{artificer:3}},{label:"Everything, in balance",scores:{samurai:3}},
+  ]},
+  {q:"Where do you want the deepest growth?",options:[
+    {label:"My body",scores:{warrior:2,samurai:1}},{label:"My mind",scores:{scholar:2,cultivator:2}},
+    {label:"Body and mind equally",scores:{samurai:2,cultivator:1}},{label:"Practical real-world skills",scores:{merchant:2,artificer:2}},
+  ]},
+  {q:"How do you like to train?",options:[
+    {label:"Hard sessions, measurable progress",scores:{warrior:2,merchant:1}},{label:"Calm daily rituals",scores:{cultivator:2,samurai:1}},
+    {label:"Deep focused blocks",scores:{scholar:2,artificer:1}},{label:"Building things hands-on",scores:{artificer:2}},
+  ]},
+  {q:"Five years from now, what would make you proudest?",options:[
+    {label:"A strong, capable body",scores:{warrior:2,samurai:1}},{label:"Unshakeable inner peace",scores:{cultivator:2}},
+    {label:"Deep expertise people respect",scores:{scholar:2}},{label:"Financial freedom",scores:{merchant:2}},
+    {label:"Things I built, used by real people",scores:{artificer:2}},{label:"A life strong in every area",scores:{samurai:2}},
+  ]},
+  {q:"What drains you the most right now?",options:[
+    {label:"Stress and overthinking",scores:{cultivator:2,samurai:1}},{label:"Low energy, feeling out of shape",scores:{warrior:2}},
+    {label:"Falling behind in learning",scores:{scholar:2}},{label:"Money worries",scores:{merchant:2}},
+    {label:"Procrastinating on my projects",scores:{artificer:2,samurai:1}},
+  ]},
+  {q:"Your ideal free evening looks like…",options:[
+    {label:"Training, sport, movement",scores:{warrior:2,samurai:1}},{label:"Reading or learning something new",scores:{scholar:2,cultivator:1}},
+    {label:"A quiet walk, tea, journaling",scores:{cultivator:2,samurai:1}},{label:"Building on a side project",scores:{artificer:2,merchant:1}},
+  ]},
+],
+de:[
+  {q:"Was möchtest du gerade am meisten verbessern?",options:[
+    {label:"Kraft & Fitness",scores:{warrior:3,samurai:1}},{label:"Ruhe & geistige Klarheit",scores:{cultivator:3,samurai:1}},
+    {label:"Lernen & Studium",scores:{scholar:3}},{label:"Geld & Karriere",scores:{merchant:3}},
+    {label:"Projekte & Fähigkeiten",scores:{artificer:3}},{label:"Alles, in Balance",scores:{samurai:3}},
+  ]},
+  {q:"Wo möchtest du am tiefsten wachsen?",options:[
+    {label:"Mein Körper",scores:{warrior:2,samurai:1}},{label:"Mein Geist",scores:{scholar:2,cultivator:2}},
+    {label:"Körper und Geist gleichermaßen",scores:{samurai:2,cultivator:1}},{label:"Praktische Alltagsfähigkeiten",scores:{merchant:2,artificer:2}},
+  ]},
+  {q:"Wie trainierst du am liebsten?",options:[
+    {label:"Harte Einheiten, messbare Fortschritte",scores:{warrior:2,merchant:1}},{label:"Ruhige tägliche Rituale",scores:{cultivator:2,samurai:1}},
+    {label:"Tiefe Fokus-Blöcke",scores:{scholar:2,artificer:1}},{label:"Dinge mit den Händen bauen",scores:{artificer:2}},
+  ]},
+  {q:"Was würde dich in fünf Jahren am stolzesten machen?",options:[
+    {label:"Ein starker, leistungsfähiger Körper",scores:{warrior:2,samurai:1}},{label:"Unerschütterlicher innerer Frieden",scores:{cultivator:2}},
+    {label:"Tiefe Expertise, die Menschen respektieren",scores:{scholar:2}},{label:"Finanzielle Freiheit",scores:{merchant:2}},
+    {label:"Dinge, die ich gebaut habe und die genutzt werden",scores:{artificer:2}},{label:"Ein Leben, das in allen Bereichen stark ist",scores:{samurai:2}},
+  ]},
+  {q:"Was erschöpft dich gerade am meisten?",options:[
+    {label:"Stress und zu viel Nachdenken",scores:{cultivator:2,samurai:1}},{label:"Wenig Energie, nicht in Form sein",scores:{warrior:2}},
+    {label:"Beim Lernen zurückzuliegen",scores:{scholar:2}},{label:"Geldsorgen",scores:{merchant:2}},
+    {label:"Projekte aufzuschieben",scores:{artificer:2,samurai:1}},
+  ]},
+  {q:"Dein idealer freier Abend sieht so aus…",options:[
+    {label:"Training, Sport, Bewegung",scores:{warrior:2,samurai:1}},{label:"Lesen oder etwas Neues lernen",scores:{scholar:2,cultivator:1}},
+    {label:"Ein ruhiger Spaziergang, Tee, Tagebuch",scores:{cultivator:2,samurai:1}},{label:"An einem Nebenprojekt bauen",scores:{artificer:2,merchant:1}},
+  ]},
+]};
+
+/* ── POOLS ───────────────────────────────────────────────────────── */
+const SIDE_POOL={
+en:[
+  {t:"Drink 2L of water today",a:"Physical",d:"easy"},{t:"Message a friend you haven't talked to in a while",a:"Spiritual",d:"easy"},
+  {t:"Declutter one drawer or folder",a:"Core",d:"easy"},{t:"Take the stairs every time today",a:"Physical",d:"easy"},
+  {t:"No sugar today",a:"Core",d:"medium"},{t:"Wake up 30 min earlier tomorrow",a:"Core",d:"medium"},
+  {t:"Learn 10 words in a new language",a:"Intel",d:"medium"},{t:"Write half a page about your week",a:"Craft",d:"easy"},
+  {t:"Do 50 push-ups across the day",a:"Physical",d:"medium"},{t:"Meditate 15 min",a:"Spiritual",d:"medium"},
+  {t:"Plan your entire next week on paper",a:"Intel",d:"medium"},{t:"Cook a dish you've never made",a:"Craft",d:"medium"},
+  {t:"Full phone-free evening",a:"Psyche",d:"hard"},{t:"Complete a 2-hour deep work block",a:"Intel",d:"hard"},
+  {t:"Train twice today (AM + PM)",a:"Physical",d:"hard"},{t:"Write and send an important email you've delayed",a:"Craft",d:"medium"},
+  {t:"Fix one thing that's been broken for weeks",a:"Craft",d:"medium"},{t:"Go to bed before 23:00",a:"Core",d:"medium"},
+  {t:"Spend 30 min outside without your phone",a:"Spiritual",d:"easy"},{t:"Say no to one thing that drains you",a:"Psyche",d:"hard"},
+],
+de:[
+  {t:"Heute 2 L Wasser trinken",a:"Physical",d:"easy"},{t:"Einem Freund schreiben, mit dem man lange nicht gesprochen hat",a:"Spiritual",d:"easy"},
+  {t:"Eine Schublade oder einen Ordner ausmisten",a:"Core",d:"easy"},{t:"Heute immer die Treppe nehmen",a:"Physical",d:"easy"},
+  {t:"Kein Zucker heute",a:"Core",d:"medium"},{t:"Morgen 30 min früher aufstehen",a:"Core",d:"medium"},
+  {t:"10 Wörter in einer neuen Sprache lernen",a:"Intel",d:"medium"},{t:"Eine halbe Seite über die eigene Woche schreiben",a:"Craft",d:"easy"},
+  {t:"Den ganzen Tag 50 Liegestütze verteilt machen",a:"Physical",d:"medium"},{t:"15 min meditieren",a:"Spiritual",d:"medium"},
+  {t:"Die gesamte nächste Woche auf Papier planen",a:"Intel",d:"medium"},{t:"Ein Gericht kochen, das man noch nie gemacht hat",a:"Craft",d:"medium"},
+  {t:"Vollständiger bildschirmfreier Abend",a:"Psyche",d:"hard"},{t:"Einen 2-Stunden-Tiefarbeitsblock abschließen",a:"Intel",d:"hard"},
+  {t:"Heute zweimal trainieren (morgens + abends)",a:"Physical",d:"hard"},{t:"Eine wichtige E-Mail schreiben und senden, die man hinausgezögert hat",a:"Craft",d:"medium"},
+  {t:"Etwas reparieren, das seit Wochen kaputt ist",a:"Craft",d:"medium"},{t:"Vor 23 Uhr ins Bett gehen",a:"Core",d:"medium"},
+  {t:"30 min draußen ohne Handy verbringen",a:"Spiritual",d:"easy"},{t:"Etwas ablehnen, das einen erschöpft",a:"Psyche",d:"hard"},
+]};
+const HABIT_POOL={
+en:["Make your bed","Drink a glass of water before coffee","No phone for the first 30 minutes of the day","Step outside within an hour of waking","10-minute walk after lunch","Read 10 pages","Plan tomorrow before bed","Stretch before sleep","Write one sentence of gratitude","No snooze button","Floss","5-minute evening journal"],
+de:["Bett machen","Ein Glas Wasser vor dem Kaffee trinken","In den ersten 30 Minuten des Tages kein Handy","Innerhalb einer Stunde nach dem Aufwachen nach draußen gehen","Nach dem Mittagessen 10 min spazieren","10 Seiten lesen","Den nächsten Tag vor dem Schlafen planen","Vor dem Schlafen dehnen","Einen Satz Dankbarkeit aufschreiben","Kein Schlummer-Button","Zähne seiden","5-minütiges Abendtagebuch"],
+};
+const CLASS_HABITS={
+en:{
+  warrior:["Daily push-up set","Protein with every meal","Take the stairs, always","Log your workout"],
+  cultivator:["Morning breathwork, 3 min","Tea or coffee without screens","One fully mindful meal","Evening body scan"],
+  scholar:["Review flashcards daily","Note one thing you learned today","Read before bed instead of scrolling","Ask one good question a day"],
+  merchant:["Log every expense","Morning goal review","Read one finance article","Check: was today a no-spend day?"],
+  artificer:["Save/commit your work daily","Sketch one idea a day","15 minutes of craft practice","Write down one improvement idea"],
+  samurai:["Zazen, 5 min","Make your bed like a ritual","One hard thing before breakfast","Evening reflection, 3 lines"],
+},
+de:{
+  warrior:["Tägliches Liegestütze-Set","Protein bei jeder Mahlzeit","Immer die Treppe nehmen","Training protokollieren"],
+  cultivator:["Morgen-Atemübung, 3 min","Tee oder Kaffee ohne Bildschirm","Eine vollständig achtsame Mahlzeit","Abendlicher Körperscan"],
+  scholar:["Täglich Karteikarten wiederholen","Heute etwas Gelerntes notieren","Vor dem Schlafen lesen statt scrollen","Täglich eine gute Frage stellen"],
+  merchant:["Alle Ausgaben protokollieren","Morgens Ziele überprüfen","Einen Finanzartikel lesen","War heute ein No-Spend-Day?"],
+  artificer:["Arbeit täglich sichern/committen","Täglich eine Idee skizzieren","15 min Handwerkspraxis","Eine Verbesserungsidee aufschreiben"],
+  samurai:["Zazen, 5 min","Bett machen wie ein Ritual","Eine harte Sache vor dem Frühstück","Abendliche Reflexion, 3 Zeilen"],
+}};
+
+/* ── CLASSES DATA ────────────────────────────────────────────────── */
+const CLASSES_DATA={
+en:[
+  {id:"cultivator",name:"Cultivator",icon:"🧘",color:"#6BE58E",
+   tagline:"Forge inner calm, a sharp mind, and a resilient body.",focus:"Meditation · breathwork · mindful physique",
+   bias:{Physical:5,Psyche:9,Intel:6,Craft:3,Spiritual:10,Core:6},
+   stages:["Novice","Qi Adept","Core Formation","Nascent Soul","Ascendant"],
+   quotes:[
+     {q:"The quieter you become, the more you can hear.",by:"Ram Dass"},
+     {q:"Nature does not hurry, yet everything is accomplished.",by:"Laozi"},
+     {q:"You have power over your mind, not outside events.",by:"Marcus Aurelius"},
+     {q:"To the mind that is still, the whole universe surrenders.",by:"Zhuangzi"},
+     {q:"When you realize nothing is lacking, the whole world belongs to you.",by:"Laozi"},
+   ],
+   quests:[
+     {t:"Meditate 10 min (breath focus)",a:"Spiritual",xp:20,why:"Regular breath-focused meditation measurably improves attention control and lowers stress reactivity."},
+     {t:"Box breathing, 5 min (4-4-4-4)",a:"Psyche",xp:15,why:"Slow paced breathing activates the parasympathetic system and improves vagal tone."},
+     {t:"Morning sunlight, 10 min outside",a:"Core",xp:15,why:"Early daylight anchors your circadian rhythm, improving sleep and daytime energy."},
+     {t:"Nature walk, 20 min",a:"Spiritual",xp:20,why:"Time in green space reliably lowers cortisol and rumination."},
+     {t:"Single-task for one full hour",a:"Psyche",xp:25,why:"Task switching carries a real cognitive cost; monotasking trains sustained attention."},
+     {t:"Write 3 things you're grateful for",a:"Spiritual",xp:10,why:"Gratitude journaling is one of the most replicated wellbeing interventions."},
+     {t:"Digital sunset: no screens 60 min before bed",a:"Core",xp:20,why:"Late screen light and stimulation delay melatonin and fragment sleep."},
+     {t:"Yoga or mobility flow, 15 min",a:"Physical",xp:20,why:"Combines flexibility work with parasympathetic downregulation."},
+     {t:"Body scan meditation before sleep",a:"Psyche",xp:15,why:"Body scans reduce pre-sleep arousal and improve sleep onset."},
+     {t:"Eat one meal with zero distractions",a:"Core",xp:10,why:"Mindful eating improves satiety signaling and reduces overeating."},
+     {t:"Slow strength work: 20 controlled reps",a:"Physical",xp:15,why:"Time under tension builds strength while training focus on the movement."},
+     {t:"Sit in silence 5 min, no input at all",a:"Spiritual",xp:10,why:"Deliberate boredom restores the brain's default-mode balance and creativity."},
+   ],
+   bosses:[
+     {name:"Silence of Seven",desc:"Meditate every day for 7 days.",a:"Spiritual",strikes:7,days:7},
+     {name:"The Unplugged",desc:"Five screen-free evenings.",a:"Psyche",strikes:5,days:7},
+     {name:"Dawn Keeper",desc:"Morning sunlight, 7 days in a row.",a:"Core",strikes:7,days:7},
+   ]},
+  {id:"warrior",name:"Warrior",icon:"⚔️",color:"#FF6B81",
+   tagline:"Build strength, endurance, and iron discipline.",focus:"Lifting · conditioning · recovery",
+   bias:{Physical:10,Psyche:6,Intel:3,Craft:4,Spiritual:3,Core:7},
+   stages:["Recruit","Soldier","Veteran","Champion","Warlord"],
+   quotes:[
+     {q:"Today is victory over yourself of yesterday.",by:"Miyamoto Musashi"},
+     {q:"The more you sweat in training, the less you bleed in battle.",by:"Military proverb"},
+     {q:"In the midst of chaos, there is also opportunity.",by:"Sun Tzu"},
+     {q:"It is not the mountain we conquer, but ourselves.",by:"Edmund Hillary"},
+     {q:"Discipline equals freedom.",by:"Jocko Willink"},
+   ],
+   quests:[
+     {t:"Strength session: compound lifts",a:"Physical",xp:30,why:"Progressive overload on compound movements is the most efficient driver of strength and muscle."},
+     {t:"Zone 2 cardio, 30 min (can talk, barely)",a:"Physical",xp:25,why:"Zone 2 builds mitochondrial density and the aerobic base behind all performance."},
+     {t:"Hit your protein target (~1.6 g/kg)",a:"Core",xp:20,why:"Adequate protein maximizes muscle protein synthesis and recovery."},
+     {t:"10 min mobility / warm-up routine",a:"Physical",xp:15,why:"Mobility work reduces injury risk and keeps training sustainable for decades."},
+     {t:"10,000 steps",a:"Physical",xp:20,why:"Daily step volume independently predicts cardiovascular health and recovery."},
+     {t:"Sleep 7–9 hours tonight",a:"Core",xp:25,why:"Most strength adaptation and hormone regulation happens during sleep."},
+     {t:"Finish a set close to failure",a:"Psyche",xp:15,why:"Training near failure builds both muscle and tolerance for discomfort."},
+     {t:"Grip and core work, 10 min",a:"Physical",xp:15,why:"Grip strength is one of the strongest predictors of long-term health outcomes."},
+     {t:"Prep training clothes & plan tonight",a:"Core",xp:10,why:"Reducing friction is more reliable than motivation for habit consistency."},
+     {t:"Read 10 min about training or a great warrior",a:"Intel",xp:10,why:"Understanding programming principles compounds every future session."},
+     {t:"Cold finish: 30–60 s cold water",a:"Psyche",xp:15,why:"Brief cold exposure spikes alertness and trains stress tolerance."},
+     {t:"Stretch 10 min before bed",a:"Physical",xp:10,why:"Evening stretching aids recovery and downshifts the nervous system for sleep."},
+   ],
+   bosses:[
+     {name:"The Iron Gauntlet",desc:"Five training sessions in seven days.",a:"Physical",strikes:5,days:7},
+     {name:"March of 70,000",desc:"10,000 steps every day for a week.",a:"Physical",strikes:7,days:7},
+     {name:"The Frozen Throne",desc:"Cold shower finish, 5 days straight.",a:"Psyche",strikes:5,days:5},
+   ]},
+  {id:"scholar",name:"Scholar",icon:"📜",color:"#7FB7FF",
+   tagline:"Learn faster, remember longer, think deeper.",focus:"Deep work · reading · memory science",
+   bias:{Physical:3,Psyche:6,Intel:10,Craft:6,Spiritual:4,Core:5},
+   stages:["Apprentice","Student","Researcher","Master","Sage"],
+   quotes:[
+     {q:"An investment in knowledge pays the best interest.",by:"Benjamin Franklin"},
+     {q:"I have no special talent. I am only passionately curious.",by:"Albert Einstein"},
+     {q:"The mind is not a vessel to be filled, but a fire to be kindled.",by:"Plutarch"},
+     {q:"Study hard what interests you the most.",by:"Richard Feynman"},
+     {q:"Live as if you were to die tomorrow. Learn as if you were to live forever.",by:"Attributed to Gandhi"},
+   ],
+   quests:[
+     {t:"Deep work: 90 min, phone in another room",a:"Intel",xp:30,why:"Uninterrupted blocks match ultradian focus cycles; a visible phone alone drains working memory."},
+     {t:"Active recall: quiz yourself, book closed",a:"Intel",xp:25,why:"Retrieval practice beats re-reading — the best-supported study technique there is."},
+     {t:"Spaced repetition review, 15 min",a:"Intel",xp:20,why:"Spacing reviews over days flattens the forgetting curve dramatically."},
+     {t:"Feynman it: explain one concept simply",a:"Craft",xp:20,why:"Explaining exposes gaps in understanding that passive review hides."},
+     {t:"Read 20 pages",a:"Intel",xp:20,why:"Consistent reading volume compounds into vocabulary, knowledge, and focus."},
+     {t:"Write a 5-sentence summary of today's learning",a:"Craft",xp:15,why:"Summarizing forces selection and encoding of key ideas."},
+     {t:"Interleave: mix two topics in one session",a:"Intel",xp:15,why:"Interleaving feels harder but produces better long-term transfer than blocking."},
+     {t:"20-min walk between study blocks",a:"Physical",xp:15,why:"Light exercise after learning improves memory consolidation."},
+     {t:"Sleep 7–9 hours tonight",a:"Core",xp:25,why:"Sleep is when the hippocampus transfers today's learning to long-term storage."},
+     {t:"Handwrite notes for one session",a:"Craft",xp:15,why:"Handwriting slows you into processing rather than transcription."},
+     {t:"Teach someone one thing you learned",a:"Spiritual",xp:15,why:"Teaching is the strongest form of retrieval and builds connection."},
+     {t:"Plan tomorrow's top study priority tonight",a:"Core",xp:10,why:"Implementation intentions roughly double follow-through rates."},
+   ],
+   bosses:[
+     {name:"The Tome",desc:"Seven reading sessions to finish a whole book.",a:"Intel",strikes:7,days:14},
+     {name:"Exam Slayer",desc:"Five 90-minute deep work blocks in five days.",a:"Intel",strikes:5,days:5},
+     {name:"The Archive",desc:"Spaced repetition, 7 days in a row.",a:"Intel",strikes:7,days:7},
+   ]},
+  {id:"merchant",name:"Merchant",icon:"💰",color:"#F5B94B",
+   tagline:"Master money: earn it, keep it, grow it.",focus:"Budgeting · investing · income skills",
+   bias:{Physical:4,Psyche:7,Intel:8,Craft:7,Spiritual:3,Core:6},
+   stages:["Peddler","Trader","Broker","Magnate","Tycoon"],
+   quotes:[
+     {q:"Do not save what is left after spending; spend what is left after saving.",by:"Warren Buffett"},
+     {q:"Beware of little expenses; a small leak will sink a great ship.",by:"Benjamin Franklin"},
+     {q:"Price is what you pay. Value is what you get.",by:"Warren Buffett"},
+     {q:"The individual investor should act consistently as an investor and not as a speculator.",by:"Benjamin Graham"},
+     {q:"Compound interest is the eighth wonder of the world.",by:"Attributed to Einstein"},
+   ],
+   quests:[
+     {t:"Track every expense today, no exceptions",a:"Core",xp:20,why:"Expense awareness alone reduces spending — you can't manage what you don't measure."},
+     {t:"Read 15 min on investing or finance",a:"Intel",xp:20,why:"Financial literacy compounds like capital; small inputs change big decisions."},
+     {t:"Review subscriptions, cancel one",a:"Craft",xp:20,why:"Recurring costs are the highest-leverage cuts: one action saves every month."},
+     {t:"Automate a transfer to savings / ETF plan",a:"Core",xp:30,why:"Automation removes willpower from the loop — the strongest predictor of saving success."},
+     {t:"Work 30 min on an income skill",a:"Craft",xp:25,why:"Earning power grows faster through skills than through frugality alone."},
+     {t:"24-hour rule on any impulse buy",a:"Psyche",xp:15,why:"A forced delay lets the dopamine spike pass before money leaves your account."},
+     {t:"Learn one negotiation tactic, write it down",a:"Intel",xp:15,why:"Salary and price negotiations have the highest hourly ROI of any skill."},
+     {t:"Calculate your savings rate this month",a:"Intel",xp:15,why:"Savings rate, not income, is the main driver of long-term wealth."},
+     {t:"Cook instead of ordering today",a:"Physical",xp:15,why:"Food delivery is a silent budget leak; cooking also improves diet quality."},
+     {t:"Send one message that could lead to income",a:"Craft",xp:20,why:"Opportunities correlate with outreach volume; one message a day compounds."},
+     {t:"Check portfolio once — then close the app",a:"Core",xp:10,why:"Monthly (not daily) monitoring keeps perspective and avoids panic decisions."},
+     {t:"Read about one money-related cognitive bias",a:"Psyche",xp:15,why:"Loss aversion and sunk-cost errors quietly cost more than fees do."},
+   ],
+   bosses:[
+     {name:"The Ledger Dragon",desc:"Track every expense, 7 days straight.",a:"Core",strikes:7,days:7},
+     {name:"Hydra of Subscriptions",desc:"Hunt down and cancel 3 money leaks.",a:"Craft",strikes:3,days:7},
+     {name:"First Coin",desc:"Five sessions building an income skill.",a:"Craft",strikes:5,days:7},
+   ]},
+  {id:"artificer",name:"Artificer",icon:"🛠️",color:"#FF9F5A",
+   tagline:"Build, ship, and sharpen your craft.",focus:"Projects · deliberate practice · shipping",
+   bias:{Physical:4,Psyche:5,Intel:8,Craft:10,Spiritual:4,Core:5},
+   stages:["Tinkerer","Journeyman","Craftsman","Inventor","Grandmaster"],
+   quotes:[
+     {q:"The way to get started is to quit talking and begin doing.",by:"Walt Disney"},
+     {q:"Simplicity is the ultimate sophistication.",by:"Leonardo da Vinci"},
+     {q:"Real artists ship.",by:"Steve Jobs"},
+     {q:"Amateurs wait for inspiration; the rest of us just get up and go to work.",by:"Stephen King"},
+     {q:"Quality is not an act, it is a habit.",by:"Attributed to Aristotle"},
+   ],
+   quests:[
+     {t:"45-min focused build session",a:"Craft",xp:30,why:"Deliberate, distraction-free practice is the core mechanism of skill acquisition."},
+     {t:"Ship something small — however tiny",a:"Craft",xp:25,why:"Frequent small releases create feedback loops that tutorials can't."},
+     {t:"Learn one new tool or technique, 20 min",a:"Intel",xp:20,why:"Just-in-time learning attached to a real project sticks far better."},
+     {t:"Sketch or outline before you build",a:"Intel",xp:15,why:"Planning on paper catches design errors when they're cheapest to fix."},
+     {t:"Get feedback from one real person",a:"Spiritual",xp:20,why:"External feedback corrects the blind spots self-review always misses."},
+     {t:"Refactor or clean up for 15 min",a:"Craft",xp:15,why:"Small maintenance keeps momentum; friction is what kills projects."},
+     {t:"Study one great example in your craft",a:"Intel",xp:15,why:"Deconstructing excellent work is how craftsmen have always trained."},
+     {t:"Walk 20 min without input — let ideas surface",a:"Physical",xp:15,why:"Diffuse-mode thinking during walks reliably produces creative solutions."},
+     {t:"Write tomorrow's first build step tonight",a:"Core",xp:10,why:"A concrete entry point defeats the blank-page cold start."},
+     {t:"Time-box one task that tends to sprawl",a:"Psyche",xp:15,why:"Constraints boost creativity and stop perfectionism loops."},
+     {t:"Back up / commit your work",a:"Core",xp:10,why:"Version control turns experiments from risky to free."},
+     {t:"Hardest task first, before messages",a:"Psyche",xp:20,why:"Willpower and focus are highest early; spend them on what matters."},
+   ],
+   bosses:[
+     {name:"The Shipwright",desc:"Ship three finished things in 14 days.",a:"Craft",strikes:3,days:14},
+     {name:"Forge Week",desc:"Five build sessions in seven days.",a:"Craft",strikes:5,days:7},
+     {name:"The Refactor Golem",desc:"Clean up five long-ignored messes.",a:"Craft",strikes:5,days:7},
+   ]},
+  {id:"samurai",name:"Samurai",icon:"🗡️",color:"#3ED6C4",
+   tagline:"The balanced path: strong body, still mind.",focus:"Training · zazen · strategy · discipline",
+   bias:{Physical:8,Psyche:8,Intel:6,Craft:5,Spiritual:7,Core:7},
+   stages:["Ashigaru","Ronin","Samurai","Daimyo","Shogun"],
+   quotes:[
+     {q:"Perceive that which cannot be seen with the eye.",by:"Miyamoto Musashi"},
+     {q:"The way of the warrior is resolute acceptance of death.",by:"Miyamoto Musashi"},
+     {q:"Even in matters of small concern, act with full attention.",by:"Bushidō teaching"},
+     {q:"Fall seven times, rise eight.",by:"Japanese proverb"},
+     {q:"You can only fight the way you practice.",by:"Miyamoto Musashi"},
+   ],
+   quests:[
+     {t:"Train the body 30 min (any discipline)",a:"Physical",xp:25,why:"Daily physical practice builds the base that mental performance stands on."},
+     {t:"Zazen: sit still and breathe, 10 min",a:"Spiritual",xp:20,why:"Stillness practice trains the attention and emotional control a warrior relies on."},
+     {t:"Hardest task first, before noon",a:"Psyche",xp:25,why:"Tackling the frog early uses peak willpower and removes all-day dread."},
+     {t:"Read 10 pages of strategy or philosophy",a:"Intel",xp:15,why:"Studying strategy compounds judgment; the classics survived for a reason."},
+     {t:"Deliberate practice of one skill, 20 min",a:"Craft",xp:20,why:"Focused repetition at the edge of ability is how mastery is forged."},
+     {t:"Cold exposure or a hard workout finish",a:"Psyche",xp:15,why:"Voluntary discomfort in small doses raises your baseline stress tolerance."},
+     {t:"Evening reflection: 3 honest journal lines",a:"Spiritual",xp:15,why:"Brief structured reflection turns experience into actual learning."},
+     {t:"Posture: stand and sit tall today",a:"Physical",xp:10,why:"Upright posture affects breathing mechanics, confidence, and alertness."},
+     {t:"Sleep 7–9 hours tonight",a:"Core",xp:25,why:"Recovery is training; the sword is sharpened while resting."},
+     {t:"One act of service, unasked",a:"Spiritual",xp:15,why:"Prosocial acts reliably boost wellbeing — duty over mood."},
+     {t:"10,000 steps or 30 min walking",a:"Physical",xp:20,why:"Walking maintains conditioning and doubles as moving meditation."},
+     {t:"No complaints spoken today",a:"Psyche",xp:15,why:"Verbalizing complaints rehearses negativity; restraint retrains the pattern."},
+   ],
+   bosses:[
+     {name:"The Duelist",desc:"Train body AND mind on the same day, 5 days.",a:"Core",strikes:5,days:7},
+     {name:"Musashi's Trial",desc:"Hardest task first, 7 days in a row.",a:"Psyche",strikes:7,days:7},
+     {name:"The Still Blade",desc:"Zazen every day for 7 days.",a:"Spiritual",strikes:7,days:7},
+   ]},
+],
+de:[
+  {id:"cultivator",name:"Kultivierer",icon:"🧘",color:"#6BE58E",
+   tagline:"Forme innere Ruhe, einen scharfen Geist und einen widerstandsfähigen Körper.",focus:"Meditation · Atemarbeit · achtsame Physis",
+   bias:{Physical:5,Psyche:9,Intel:6,Craft:3,Spiritual:10,Core:6},
+   stages:["Novize","Qi-Adept","Kernbildung","Junge Seele","Aufgestiegener"],
+   quotes:[
+     {q:"Je stiller du wirst, desto mehr kannst du hören.",by:"Ram Dass"},
+     {q:"Die Natur eilt nicht, und dennoch wird alles vollbracht.",by:"Laozi"},
+     {q:"Du hast Macht über deinen Geist, nicht über äußere Ereignisse.",by:"Marc Aurel"},
+     {q:"Dem ruhigen Geist fügt sich das ganze Universum.",by:"Zhuangzi"},
+     {q:"Wenn du erkennst, dass dir nichts fehlt, gehört dir die ganze Welt.",by:"Laozi"},
+   ],
+   quests:[
+     {t:"10 min meditieren (Atemfokus)",a:"Spiritual",xp:20,why:"Regelmäßige Meditation verbessert nachweislich die Aufmerksamkeit und senkt die Stressreaktivität."},
+     {t:"Kastenatemübung, 5 min (4-4-4-4)",a:"Psyche",xp:15,why:"Langsames Atmen aktiviert das parasympathische System und verbessert den Vagustonus."},
+     {t:"Morgensonne, 10 min im Freien",a:"Core",xp:15,why:"Frühes Tageslicht verankert den Schlaf-Wach-Rhythmus und verbessert Energie und Schlaf."},
+     {t:"Spaziergang in der Natur, 20 min",a:"Spiritual",xp:20,why:"Zeit im Grünen senkt nachweislich Cortisol und Grübeln."},
+     {t:"Eine Stunde lang auf eine Aufgabe konzentrieren",a:"Psyche",xp:25,why:"Aufgabenwechsel hat echte kognitive Kosten; Monotasking trainiert anhaltende Aufmerksamkeit."},
+     {t:"3 Dinge aufschreiben, für die ich dankbar bin",a:"Spiritual",xp:10,why:"Dankbarkeitstagebuch ist eine der am besten belegten Wohlbefindens-Interventionen."},
+     {t:"Digitaler Sonnenuntergang: 60 min vor dem Schlaf ohne Bildschirm",a:"Core",xp:20,why:"Bildschirmlicht am Abend verzögert Melatonin und zerstückelt den Schlaf."},
+     {t:"Yoga oder Mobilitätsübungen, 15 min",a:"Physical",xp:20,why:"Verbindet Beweglichkeitstraining mit parasympathischer Entspannung."},
+     {t:"Körperscan-Meditation vor dem Schlafen",a:"Psyche",xp:15,why:"Körperscans reduzieren Erregung vor dem Schlaf und verbessern das Einschlafen."},
+     {t:"Eine Mahlzeit ganz ohne Ablenkung essen",a:"Core",xp:10,why:"Achtsames Essen verbessert Sättigungssignale und reduziert Überessen."},
+     {t:"Langsames Krafttraining: 20 kontrollierte Wiederholungen",a:"Physical",xp:15,why:"Zeit unter Spannung baut Kraft und trainiert die Bewegungskonzentration."},
+     {t:"5 min in totaler Stille sitzen, kein Input",a:"Spiritual",xp:10,why:"Bewusste Langeweile stellt das Default-Mode-Netzwerk und die Kreativität wieder her."},
+   ],
+   bosses:[
+     {name:"Stille der Sieben",desc:"7 Tage lang täglich meditieren.",a:"Spiritual",strikes:7,days:7},
+     {name:"Der Abgestöpselte",desc:"Fünf abendliche Bildschirmauszeiten.",a:"Psyche",strikes:5,days:7},
+     {name:"Morgenhüter",desc:"7 Tage in Folge Morgensonne.",a:"Core",strikes:7,days:7},
+   ]},
+  {id:"warrior",name:"Krieger",icon:"⚔️",color:"#FF6B81",
+   tagline:"Baue Kraft, Ausdauer und eiserne Disziplin auf.",focus:"Krafttraining · Kondition · Regeneration",
+   bias:{Physical:10,Psyche:6,Intel:3,Craft:4,Spiritual:3,Core:7},
+   stages:["Rekrut","Soldat","Veteran","Champion","Kriegsherr"],
+   quotes:[
+     {q:"Der heutige Sieg ist der Sieg über das gestrige Ich.",by:"Miyamoto Musashi"},
+     {q:"Je mehr du im Training schwitzt, desto weniger blutest du im Kampf.",by:"Militärisches Sprichwort"},
+     {q:"Im Chaos liegt auch eine Chance.",by:"Sun Tzu"},
+     {q:"Nicht den Berg bezwingen wir, sondern uns selbst.",by:"Edmund Hillary"},
+     {q:"Disziplin ist Freiheit.",by:"Jocko Willink"},
+   ],
+   quests:[
+     {t:"Krafttraining: Grundübungen",a:"Physical",xp:30,why:"Progressive Überlastung bei Grundübungen ist der effizienteste Weg zu Kraft und Muskelaufbau."},
+     {t:"Zone-2-Ausdauertraining, 30 min",a:"Physical",xp:25,why:"Zone 2 baut Mitochondriendichte und die aerobe Grundlage auf."},
+     {t:"Proteinziel erreichen (~1,6 g/kg)",a:"Core",xp:20,why:"Ausreichend Protein maximiert die Muskelproteinsynthese und Erholung."},
+     {t:"10 min Mobilität / Aufwärmen",a:"Physical",xp:15,why:"Mobilitätsarbeit reduziert das Verletzungsrisiko und hält Training jahrzehntelang nachhaltig."},
+     {t:"10.000 Schritte",a:"Physical",xp:20,why:"Tägliches Schrittvolumen sagt eigenständig kardiovaskuläre Gesundheit voraus."},
+     {t:"Heute Nacht 7–9 Stunden schlafen",a:"Core",xp:25,why:"Die meiste Kraftanpassung und Hormonregulation findet während des Schlafs statt."},
+     {t:"Einen Satz nahe am Versagen beenden",a:"Psyche",xp:15,why:"Training nahe am Versagen baut Muskeln und Stresstoleranz auf."},
+     {t:"Griff- und Rumpfarbeit, 10 min",a:"Physical",xp:15,why:"Griffstärke ist einer der stärksten Prädiktoren für langfristige Gesundheit."},
+     {t:"Heute Abend Trainingskleidung vorbereiten und planen",a:"Core",xp:10,why:"Reibung reduzieren ist zuverlässiger als auf Motivation zu setzen."},
+     {t:"10 min über Training oder einen großen Krieger lesen",a:"Intel",xp:10,why:"Das Verstehen von Trainingsprinzipien verbessert jede künftige Einheit."},
+     {t:"Kaltes Ende: 30–60 Sek. kaltes Wasser",a:"Psyche",xp:15,why:"Kurze Kälteexposition steigert Wachheit und trainiert Stresstoleranz."},
+     {t:"10 min dehnen vor dem Schlaf",a:"Physical",xp:10,why:"Abendliches Dehnen fördert Regeneration und schaltet das Nervensystem auf Schlaf."},
+   ],
+   bosses:[
+     {name:"Der eiserne Handschuh",desc:"Fünf Trainingseinheiten in sieben Tagen.",a:"Physical",strikes:5,days:7},
+     {name:"Marsch der 70.000",desc:"7 Tage in Folge je 10.000 Schritte.",a:"Physical",strikes:7,days:7},
+     {name:"Der gefrorene Thron",desc:"5 Tage hintereinander kalt abduschen.",a:"Psyche",strikes:5,days:5},
+   ]},
+  {id:"scholar",name:"Gelehrter",icon:"📜",color:"#7FB7FF",
+   tagline:"Schneller lernen, länger behalten, tiefer denken.",focus:"Tiefe Arbeit · Lesen · Gedächtnisforschung",
+   bias:{Physical:3,Psyche:6,Intel:10,Craft:6,Spiritual:4,Core:5},
+   stages:["Lehrling","Student","Forscher","Meister","Weiser"],
+   quotes:[
+     {q:"Eine Investition in Wissen zahlt die beste Rendite.",by:"Benjamin Franklin"},
+     {q:"Ich habe kein besonderes Talent. Ich bin nur leidenschaftlich neugierig.",by:"Albert Einstein"},
+     {q:"Der Geist ist kein Gefäß, das gefüllt werden soll, sondern ein Feuer, das entzündet werden will.",by:"Plutarch"},
+     {q:"Studiere hart, was dich am meisten interessiert.",by:"Richard Feynman"},
+     {q:"Lebe, als ob du morgen sterben würdest. Lerne, als ob du ewig leben würdest.",by:"Zugeschrieben Gandhi"},
+   ],
+   quests:[
+     {t:"Tiefe Arbeit: 90 min, Handy in einem anderen Raum",a:"Intel",xp:30,why:"Ununterbrochene Blöcke passen zu den natürlichen Fokuszyklen des Gehirns; ein sichtbares Handy mindert das Arbeitsgedächtnis."},
+     {t:"Aktiver Abruf: selbst abfragen, Buch geschlossen",a:"Intel",xp:25,why:"Abrufübung schlägt Wiederholung — die am besten belegte Lerntechnik überhaupt."},
+     {t:"Spaced-Repetition-Wiederholung, 15 min",a:"Intel",xp:20,why:"Verteilte Wiederholungen flachen die Vergessenskurve dramatisch ab."},
+     {t:"Feynman-Methode: ein Konzept einfach erklären",a:"Craft",xp:20,why:"Erklären deckt Wissenslücken auf, die passives Lesen verbirgt."},
+     {t:"20 Seiten lesen",a:"Intel",xp:20,why:"Konsequentes Lesevolumen verbessert Wortschatz, Wissen und Konzentration."},
+     {t:"5-Satz-Zusammenfassung des heutigen Lernens schreiben",a:"Craft",xp:15,why:"Zusammenfassen zwingt zur Auswahl und Verarbeitung der wichtigsten Ideen."},
+     {t:"Interleaving: zwei Themen in einer Einheit mischen",a:"Intel",xp:15,why:"Wechseln fühlt sich schwerer an, führt aber zu besserem Lerntransfer."},
+     {t:"20-min-Spaziergang zwischen Lernblöcken",a:"Physical",xp:15,why:"Leichte Bewegung nach dem Lernen verbessert die Gedächtniskonsolidierung."},
+     {t:"Heute Nacht 7–9 Stunden schlafen",a:"Core",xp:25,why:"Im Schlaf überträgt der Hippocampus das Tageswissen ins Langzeitgedächtnis."},
+     {t:"Notizen handschriftlich machen",a:"Craft",xp:15,why:"Handschrift verlangsamt und erzwingt echte Verarbeitung statt Abschreiben."},
+     {t:"Jemandem etwas beibringen, das ich gelernt habe",a:"Spiritual",xp:15,why:"Lehren ist die stärkste Form des Abrufs und stärkt Verbindungen."},
+     {t:"Morgen die wichtigste Lernpriorität heute Abend planen",a:"Core",xp:10,why:"Umsetzungsabsichten verdoppeln die Einhaltungsraten ungefähr."},
+   ],
+   bosses:[
+     {name:"Das Buch",desc:"Sieben Lesesitzungen, um ein ganzes Buch zu beenden.",a:"Intel",strikes:7,days:14},
+     {name:"Der Prüfungsschlächter",desc:"Fünf 90-Minuten-Tiefarbeitsblöcke in fünf Tagen.",a:"Intel",strikes:5,days:5},
+     {name:"Das Archiv",desc:"7 Tage hintereinander Spaced Repetition.",a:"Intel",strikes:7,days:7},
+   ]},
+  {id:"merchant",name:"Händler",icon:"💰",color:"#F5B94B",
+   tagline:"Geld meistern: verdienen, behalten, vermehren.",focus:"Budgetierung · Investitionen · Einkommens-Skills",
+   bias:{Physical:4,Psyche:7,Intel:8,Craft:7,Spiritual:3,Core:6},
+   stages:["Hausierer","Händler","Makler","Magnat","Tycoon"],
+   quotes:[
+     {q:"Spare nicht, was nach dem Ausgeben übrig bleibt; gib aus, was nach dem Sparen übrig bleibt.",by:"Warren Buffett"},
+     {q:"Hüte dich vor kleinen Ausgaben; ein kleines Leck kann ein großes Schiff versenken.",by:"Benjamin Franklin"},
+     {q:"Preis ist, was du zahlst. Wert ist, was du bekommst.",by:"Warren Buffett"},
+     {q:"Der Privatanleger sollte konsequent als Investor und nicht als Spekulant handeln.",by:"Benjamin Graham"},
+     {q:"Der Zinseszins ist das achte Weltwunder.",by:"Albert Einstein zugeschrieben"},
+   ],
+   quests:[
+     {t:"Alle heutigen Ausgaben tracken, ausnahmslos",a:"Core",xp:20,why:"Kostenbewusstsein reduziert allein schon Ausgaben — man kann nicht managen, was man nicht misst."},
+     {t:"15 min über Investitionen oder Finanzen lesen",a:"Intel",xp:20,why:"Finanzwissen wächst wie Kapital; kleine Inputs verändern große Entscheidungen."},
+     {t:"Abonnements prüfen, eines kündigen",a:"Craft",xp:20,why:"Wiederkehrende Kosten sind der effektivste Schnitt: eine Aktion spart jeden Monat."},
+     {t:"Automatische Überweisung zu Ersparnissen / ETF-Sparplan einrichten",a:"Core",xp:30,why:"Automatisierung entfernt Willenskraft aus der Gleichung — der stärkste Prädiktor für Sparen."},
+     {t:"30 min an einer Einkommens-Fähigkeit arbeiten",a:"Craft",xp:25,why:"Verdienstpotenzial wächst durch Fähigkeiten schneller als durch Sparsamkeit allein."},
+     {t:"24-Stunden-Regel bei jedem Impulskauf",a:"Psyche",xp:15,why:"Eine erzwungene Verzögerung lässt den Dopaminschub vergehen, bevor Geld das Konto verlässt."},
+     {t:"Eine Verhandlungstaktik lernen und aufschreiben",a:"Intel",xp:15,why:"Gehalts- und Preisverhandlungen haben den höchsten Stunden-ROI aller Fähigkeiten."},
+     {t:"Sparquote dieses Monats berechnen",a:"Intel",xp:15,why:"Die Sparquote, nicht das Einkommen, ist der wichtigste Treiber langfristigen Wohlstands."},
+     {t:"Heute selbst kochen statt bestellen",a:"Physical",xp:15,why:"Lieferdienste sind ein stiller Budgettöter; Kochen verbessert auch die Ernährungsqualität."},
+     {t:"Eine Nachricht senden, die zu Einkommen führen könnte",a:"Craft",xp:20,why:"Chancen korrelieren mit der Anzahl der Anfragen; eine Nachricht täglich wächst sich auf."},
+     {t:"Portfolio einmal prüfen — dann App schließen",a:"Core",xp:10,why:"Monatliche (nicht tägliche) Beobachtung hält die Perspektive und vermeidet Panikentscheidungen."},
+     {t:"Über einen geldrelevanten kognitiven Fehler lesen",a:"Psyche",xp:15,why:"Verlustaversion und versunkene Kosten kosten leise mehr als Gebühren."},
+   ],
+   bosses:[
+     {name:"Der Hauptbuch-Drache",desc:"7 Tage in Folge alle Ausgaben tracken.",a:"Core",strikes:7,days:7},
+     {name:"Hydra der Abonnements",desc:"3 Geldlecks aufspüren und kündigen.",a:"Craft",strikes:3,days:7},
+     {name:"Die erste Münze",desc:"Fünf Einheiten eine Einkommens-Fähigkeit aufbauen.",a:"Craft",strikes:5,days:7},
+   ]},
+  {id:"artificer",name:"Handwerker",icon:"🛠️",color:"#FF9F5A",
+   tagline:"Bauen, liefern und das Handwerk schärfen.",focus:"Projekte · gezieltes Üben · Fertigstellung",
+   bias:{Physical:4,Psyche:5,Intel:8,Craft:10,Spiritual:4,Core:5},
+   stages:["Tüftler","Geselle","Handwerker","Erfinder","Großmeister"],
+   quotes:[
+     {q:"Der Weg, anzufangen, ist aufzuhören zu reden und anzufangen zu tun.",by:"Walt Disney"},
+     {q:"Einfachheit ist die höchste Vollkommenheit.",by:"Leonardo da Vinci"},
+     {q:"Echte Künstler liefern.",by:"Steve Jobs"},
+     {q:"Amateure warten auf Inspiration; der Rest von uns steht einfach auf und fängt an zu arbeiten.",by:"Stephen King"},
+     {q:"Qualität ist keine Handlung, sondern eine Gewohnheit.",by:"Aristoteles zugeschrieben"},
+   ],
+   quests:[
+     {t:"45-min fokussierte Bau-Einheit",a:"Craft",xp:30,why:"Gezieltes, ablenkungsfreies Üben ist der Kern des Kompetenzaufbaus."},
+     {t:"Etwas Kleines fertigstellen — so klein es auch sei",a:"Craft",xp:25,why:"Häufige kleine Veröffentlichungen erzeugen Feedback-Schleifen, die Tutorials nicht bieten."},
+     {t:"Ein neues Tool oder eine Technik lernen, 20 min",a:"Intel",xp:20,why:"Just-in-time-Lernen an einem echten Projekt hält viel besser."},
+     {t:"Vor dem Bauen skizzieren oder umreißen",a:"Intel",xp:15,why:"Planung auf Papier erkennt Designfehler, wenn sie am günstigsten zu beheben sind."},
+     {t:"Feedback von einer echten Person einholen",a:"Spiritual",xp:20,why:"Externes Feedback korrigiert blinde Flecken, die Selbstüberprüfung immer übersieht."},
+     {t:"15 min refaktorieren oder aufräumen",a:"Craft",xp:15,why:"Kleine Wartungen erhalten den Schwung; Reibung ist es, was Projekte tötet."},
+     {t:"Ein großartiges Beispiel im eigenen Handwerk studieren",a:"Intel",xp:15,why:"Hervorragende Arbeit zu sezieren ist der Weg, auf dem Handwerker schon immer trainiert haben."},
+     {t:"20 min ohne Input spazieren — Ideen aufsteigen lassen",a:"Physical",xp:15,why:"Diffuses Denken beim Spazierengehen liefert nachweislich kreative Lösungen."},
+     {t:"Ersten Build-Schritt für morgen heute Abend aufschreiben",a:"Core",xp:10,why:"Ein konkreter Einstiegspunkt besiegt den leeren-Seite-Kaltstart."},
+     {t:"Eine Aufgabe zeitlich begrenzen, die sich gerne ausdehnt",a:"Psyche",xp:15,why:"Einschränkungen steigern Kreativität und stoppen Perfektionismus-Schleifen."},
+     {t:"Arbeit sichern / committen",a:"Core",xp:10,why:"Versionskontrolle macht Experimente kostenlos statt riskant."},
+     {t:"Schwierigste Aufgabe zuerst, vor Nachrichten",a:"Psyche",xp:20,why:"Willenskraft und Fokus sind morgens am höchsten; sie für das Wichtige einsetzen."},
+   ],
+   bosses:[
+     {name:"Der Schiffsbauer",desc:"In 14 Tagen drei fertige Dinge liefern.",a:"Craft",strikes:3,days:14},
+     {name:"Schmiedewoche",desc:"Fünf Bau-Einheiten in sieben Tagen.",a:"Craft",strikes:5,days:7},
+     {name:"Der Refaktor-Golem",desc:"Fünf lang ignorierte Unordnungen beseitigen.",a:"Craft",strikes:5,days:7},
+   ]},
+  {id:"samurai",name:"Samurai",icon:"🗡️",color:"#3ED6C4",
+   tagline:"Der ausgewogene Pfad: starker Körper, ruhiger Geist.",focus:"Training · Zazen · Strategie · Disziplin",
+   bias:{Physical:8,Psyche:8,Intel:6,Craft:5,Spiritual:7,Core:7},
+   stages:["Ashigaru","Ronin","Samurai","Daimyo","Shogun"],
+   quotes:[
+     {q:"Nimm wahr, was mit dem Auge nicht zu sehen ist.",by:"Miyamoto Musashi"},
+     {q:"Der Weg des Kriegers ist die entschlossene Annahme des Todes.",by:"Miyamoto Musashi"},
+     {q:"Auch in kleinen Dingen mit voller Aufmerksamkeit handeln.",by:"Bushidō-Lehre"},
+     {q:"Siebenmal fallen, achtmal aufstehen.",by:"Japanisches Sprichwort"},
+     {q:"Du kannst nur so kämpfen, wie du übst.",by:"Miyamoto Musashi"},
+   ],
+   quests:[
+     {t:"30 min den Körper trainieren (beliebige Disziplin)",a:"Physical",xp:25,why:"Tägliche körperliche Praxis schafft die Basis, auf der mentale Leistung steht."},
+     {t:"Zazen: still sitzen und atmen, 10 min",a:"Spiritual",xp:20,why:"Stille-Praxis trainiert Aufmerksamkeit und emotionale Kontrolle eines Kriegers."},
+     {t:"Schwierigste Aufgabe zuerst, vor dem Mittag",a:"Psyche",xp:25,why:"Den Frosch früh erledigen nutzt maximale Willenskraft und beseitigt den ganztägigen Dread."},
+     {t:"10 Seiten Strategie oder Philosophie lesen",a:"Intel",xp:15,why:"Strategie-Studium kumuliert Urteilsvermögen; die Klassiker haben überlebt, weil sie recht hatten."},
+     {t:"20 min gezielte Übung einer Fähigkeit",a:"Craft",xp:20,why:"Fokussierte Wiederholung an der Grenze der Fähigkeit formt Meisterschaft."},
+     {t:"Kälteexposition oder hartes Trainingsende",a:"Psyche",xp:15,why:"Freiwillige Unbequemlichkeit in kleinen Dosen erhöht die Stresstoleranzbasis."},
+     {t:"Abendliche Reflexion: 3 ehrliche Zeilen im Tagebuch",a:"Spiritual",xp:15,why:"Kurze strukturierte Reflexion verwandelt Erfahrung in echtes Lernen."},
+     {t:"Haltung: heute aufrecht stehen und sitzen",a:"Physical",xp:10,why:"Aufrechte Haltung beeinflusst Atemtechnik, Selbstvertrauen und Wachheit."},
+     {t:"Heute Nacht 7–9 Stunden schlafen",a:"Core",xp:25,why:"Erholung ist Training; das Schwert wird beim Ruhen geschärft."},
+     {t:"Eine uneigennützige Tat, ungebeten",a:"Spiritual",xp:15,why:"Prosoziale Handlungen steigern nachweislich Wohlbefinden — Pflicht über Stimmung."},
+     {t:"10.000 Schritte oder 30 min gehen",a:"Physical",xp:20,why:"Gehen erhält die Kondition und dient als bewegliche Meditation."},
+     {t:"Heute keine Beschwerden aussprechen",a:"Psyche",xp:15,why:"Beschwerden verbalisieren wiederholt Negativität; Zurückhaltung trainiert das Muster um."},
+   ],
+   bosses:[
+     {name:"Der Duellant",desc:"5 Tage: Körper UND Geist am selben Tag trainieren.",a:"Core",strikes:5,days:7},
+     {name:"Musashis Prüfung",desc:"7 Tage hintereinander: schwerste Aufgabe zuerst.",a:"Psyche",strikes:7,days:7},
+     {name:"Die ruhige Klinge",desc:"7 Tage hintereinander Zazen.",a:"Spiritual",strikes:7,days:7},
+   ]},
+]};
+function getClasses(lang){return CLASSES_DATA[lang]||CLASSES_DATA.en;}
+function getSidePool(lang){return SIDE_POOL[lang]||SIDE_POOL.en;}
+function getHabitPool(lang){return HABIT_POOL[lang]||HABIT_POOL.en;}
+function getClassHabits(lang){return CLASS_HABITS[lang]||CLASS_HABITS.en;}
+
+/* ── SPRITES & PALETTES ──────────────────────────────────────────── */
+const SPRITES={
+  samurai:["..............",".....AA.A.....","....HHHHHH....","..HHHHHHHHHH..","HHHHHHHHHHHHHH","HHHHHHHHHHHHHH",".....FFFF.....",".....EFFE.....","....RRRRRR....","...RRRRRRRR...","..RRRBBBBRRR..","..RRRRRRRR.K..","..RRRRRRR.KK..","...RRRRRRKK...","...RRRRRR.....","...RRR..RRR...","...RRR..RRR...","...SSS..SSS..."],
+  warrior:["......AA......","......AA......","....HHHHHH....","....HHHHHH....","....HFFFFH....","....HEFFEH...K",".....FFFF...K.","..RRRRRRRRRK..","...RRRRRRRRK..","...RRBBBBRR...","...RRRRRRRR...","....RRRRRR....","....RRRRRR....","....RRRRRR....","....RRRRRR....","...RRR..RRR...","...RRR..RRR...","...SSS..SSS..."],
+  cultivator:["......AA......",".....HHHH.....",".....FFFF...K.",".....EFFE...K.",".....FFFF...K.","....RRRRRR..K.","...RRRRRRR..K.","..RRRRBBRR..K.","..RRRRRRRR..K.","..RRRRRRRR..K.","..RRRRRRRRR.K.","...RRRRRRRR.K.","...RRRRRRR..K.","...RRRRRRR..K.","..RRRRRRRRR.K.","..RRRRRRRRR...","..RRRRRRRRR...","..SSSSSSSSS..."],
+  scholar:["..............","....HHHHHH....","...HHHHHHHH...","...HHFFFFHH...","...HHEFFEHH...","...HHFFFFHH...","....RRRRRR....","...RRRRRRRR...","..RRRRRRRRRR..","..RR.KKKK.RR..","..RR.KKKK.RR..","..RRRRRRRRRR..","...RRRRRRRR...","...RRRRRRRR...","...RRRRRRRR...","...RRR..RRR...","...RRR..RRR...","...SSS..SSS..."],
+  merchant:["..............","...HHHHHHHH...","..HHHHHHHHHH..",".....FFFF.....",".....EFFE.....",".....FFFF.....","....RRRRRR....","...RRRRRRRR...","..RRRRRRRRRR..","..RRRBBBBRRR..","..RRRRRRRRRR..","..RR.RRRR.KK..","..RR.RRRR.KK..","....RRRRRR....","....RRRRRR....","...RRR..RRR...","...RRR..RRR...","...SSS..SSS..."],
+  artificer:["..............","....HHHH......","...HHHHHH.....","....AAAAAA....","....FFFFFF....",".....FFFF...K.","....RRRRRR.KK.","...RRRRRRR.KK.","..RRRRRRRR..K.","..RRBBBBRR..K.","..RRBBBBRR....","..RRBBBBRR....","..RRRRRRRR....","....RRRR......","....RRRR......","...RRR..RRR...","...RRR..RRR...","...SSS..SSS..."],
+};
+const PALETTES={
+  samurai:{F:"#D9B48A",S:"#101018",B:"#C9962E",K:"#C8D6E5",H:["#8A7B52","#97824C","#A68A44","#B5933C","#C9A032"],R:["#3E4250","#363A54","#2D3158","#24285C","#1B1F60"],E:["#2E2E3A","#3ED6C4","#3ED6C4","#6FF3E3","#8CFFEF"],A:["#6B7280","#8A929E","#C0C8D4","#E5E9F0","#F5B94B"]},
+  warrior:{F:"#D9A47E",S:"#101018",B:"#C9962E",K:"#C4CED8",H:["#5A616E","#5E5E78","#655A82","#6E568C","#785296"],R:["#6E3B3B","#753641","#7C3047","#842A4E","#8C2454"],E:["#2E2E3A","#FF8A8A","#FF8A8A","#FFB36B","#FFD75E"],A:["#8A4A4A","#A34848","#BD4646","#D64444","#FF4242"]},
+  cultivator:{F:"#E3BE93",S:"#101018",B:"#C9962E",K:"#8A6B44",R:["#4A5A50","#41615A","#386864","#2F6F6E","#267678"],H:["#2A2A33","#2E3540","#32404D","#364B5A","#3A5667"],E:["#2E2E3A","#7FE8A8","#7FE8A8","#A8F5C6","#CFFFE0"],A:["#6B7280","#7FB0A0","#8FD0B8","#AFEACD","#DFFFE8"]},
+  scholar:{F:"#E0B993",S:"#101018",B:"#C9962E",K:"#E8DEC2",H:["#3A4560","#374070","#343B80","#313690","#2E31A0"],R:["#4A4258","#493E66","#483A74","#473682","#463290"],E:["#2E2E3A","#8FC4FF","#8FC4FF","#B4D9FF","#DCEDFF"],A:["#6B7280","#8A9ABE","#A9C2DC","#C8E1F0","#E7FFFF"]},
+  merchant:{F:"#DDB088",S:"#101018",B:"#8A5A2E",K:"#F5B94B",H:["#6E5A3A","#7A6136","#866832","#926F2E","#9E762A"],R:["#5A4A3A","#64503B","#6E563C","#785C3D","#82623E"],E:["#2E2E3A","#FFD98A","#FFD98A","#FFE6A8","#FFF3C6"],A:["#6B7280","#B99B54","#D2AC4C","#EBBD44","#FFCE3C"]},
+  artificer:{F:"#DBAE85",S:"#101018",B:"#7A5230",K:"#AEB8C2",H:["#7A4A32","#7E4E30","#82522E","#86562C","#8A5A2A"],R:["#4E5A66","#4A5C72","#465E7E","#42608A","#3E6296"],E:["#2E2E3A","#FFC46B","#FFC46B","#FFD98A","#FFEEA8"],A:["#8A6B3A","#B08438","#D69D36","#EDB634","#FFCF32"]},
+};
+function PixelSprite({classId,stage,size=8}){
+  const grid=SPRITES[classId],pal=PALETTES[classId];if(!grid)return null;
+  const rects=[];grid.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch===".")continue;const col=Array.isArray(pal[ch])?pal[ch][stage]:pal[ch];if(!col)continue;rects.push(<rect key={x+"-"+y} x={x} y={y} width={1.04} height={1.04} fill={col}/>);}});
+  return <svg viewBox="0 0 14 18" width={14*size} height={18*size} style={{imageRendering:"pixelated",shapeRendering:"crispEdges",display:"block"}} aria-hidden="true">{rects}</svg>;
+}
+
+/* ── SVG CHARTS ──────────────────────────────────────────────────── */
+function MasteryRadar({data,color}){
+  const size=320,cx=size/2,cy=size/2+4,r=104,n=data.length;
+  const ang=i=>(-90+(360/n)*i)*(Math.PI/180);
+  const pt=(i,radius)=>[cx+Math.cos(ang(i))*radius,cy+Math.sin(ang(i))*radius];
+  const poly=data.map((d,i)=>pt(i,(Math.min(10,d.value)/10)*r).join(",")).join(" ");
+  return(
+    <svg viewBox={"0 0 "+size+" "+size} style={{width:"100%",height:"100%",maxHeight:320,display:"block",margin:"0 auto"}}>
+      {[2,4,6,8,10].map(rv=><polygon key={rv} points={data.map((_,i)=>pt(i,(rv/10)*r).join(",")).join(" ")} fill="none" stroke="#2C2C44" strokeWidth="1"/>)}
+      {data.map((_,i)=>{const[x,y]=pt(i,r);return<line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#2C2C44" strokeWidth="1"/>;}) }
+      <polygon points={poly} fill={color} fillOpacity="0.32" stroke={color} strokeWidth="2" strokeLinejoin="round"/>
+      {data.map((d,i)=>{const[x,y]=pt(i,(Math.min(10,d.value)/10)*r);return<circle key={i} cx={x} cy={y} r="3" fill={color}/>;}) }
+      {data.map((d,i)=>{const[x,y]=pt(i,r+20);return<text key={i} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#C99BFF" fontSize="11" fontFamily="Silkscreen,monospace">{d.area}</text>;}) }
+    </svg>
+  );
+}
+function XPLine({data}){
+  const w=280,h=110,pL=26,pR=8,pT=8,pB=18;
+  const vals=data.map(d=>d.xp),maxV=Math.max(10,...vals),minV=Math.min(0,...vals);
+  const x=i=>pL+(i/Math.max(1,data.length-1))*(w-pL-pR);
+  const y=v=>pT+(1-(v-minV)/(maxV-minV||1))*(h-pT-pB);
+  const path=data.map((d,i)=>(i===0?"M":"L")+x(i).toFixed(1)+" "+y(d.xp).toFixed(1)).join(" ");
+  return(
+    <svg viewBox={"0 0 "+w+" "+h} style={{width:"100%",height:"100%",display:"block"}}>
+      {[.25,.5,.75].map(f=><line key={f} x1={pL} x2={w-pR} y1={pT+f*(h-pT-pB)} y2={pT+f*(h-pT-pB)} stroke="#22223666" strokeWidth="1"/>)}
+      <path d={path} fill="none" stroke="#7FB7FF" strokeWidth="2" strokeLinejoin="round"/>
+      {data.map((d,i)=><circle key={i} cx={x(i)} cy={y(d.xp)} r="2.6" fill="#7FB7FF"/>)}
+      {data.map((d,i)=>(i%2===0?<text key={"t"+i} x={x(i)} y={h-4} textAnchor="middle" fill="#55536a" fontSize="8">{d.day}</text>:null))}
+    </svg>
+  );
+}
+
+/* ── HELPERS ─────────────────────────────────────────────────────── */
+const STORAGE_KEY="lifequest-save-v2";
+const LANG_KEY="lifequest-lang";
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const xpForLevel=lvl=>100+(lvl-1)*50;
+const rankFor=lvl=>(lvl>=45?"S":lvl>=30?"A":lvl>=20?"B":lvl>=10?"C":lvl>=5?"D":"E");
+const stageIdx=lvl=>Math.min(4,Math.floor(lvl/5));
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const classById=(id,lang)=>getClasses(lang).find(c=>c.id===id)||getClasses(lang)[0];
+const addDays=(ds,n)=>{const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+const daysLeft=dl=>Math.ceil((new Date(dl+"T23:59:59")-new Date())/86400000);
+const dayOfYear=()=>Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+function hashStr(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19);}return h>>>0;}
+function seededPick(pool,count,seed){let s=hashStr(seed);const rnd=()=>{s=Math.imul(s^(s>>>15),s|1);s^=s+Math.imul(s^(s>>>7),s|61);return((s^(s>>>14))>>>0)/4294967296;};const idxs=pool.map((_,i)=>i);for(let i=idxs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const tmp=idxs[i];idxs[i]=idxs[j];idxs[j]=tmp;}return idxs.slice(0,count);}
+const RANKS=[{r:"E",lvl:1},{r:"D",lvl:5},{r:"C",lvl:10},{r:"B",lvl:20},{r:"A",lvl:30},{r:"S",lvl:45}];
+const MUSIC_CONF={samurai:{kind:"flute",scale:["D4","F4","G4","A4","C5","D5","F5"],bpm:56,density:.55,dur:"2n",drone:"D2"},cultivator:{kind:"bell",scale:["C4","E4","G4","B4","D5","E5"],bpm:46,density:.4,dur:"1n",drone:"C2"},warrior:{kind:"drum",scale:["A2","C3","E3","A3","C4"],bpm:72,density:.5,dur:"4n",drone:"A1"},scholar:{kind:"keys",scale:["E4","G4","A4","B4","D5","E5"],bpm:60,density:.6,dur:"2n",drone:"E2"},merchant:{kind:"pluck",scale:["G3","B3","D4","E4","G4","A4"],bpm:66,density:.6,dur:"4n",drone:"G2"},artificer:{kind:"chip",scale:["C4","D4","E4","G4","A4","C5"],bpm:70,density:.55,dur:"8n",drone:"C2"}};
+const DEFAULT_STATE={version:4,player:{name:"",classId:null,level:1,xp:0,coins:0},energy:{hp:7,mood:7,focus:6,motivation:6},areas:{Physical:0,Psyche:0,Intel:0,Craft:0,Spiritual:0,Core:0},sideQuests:[],habits:[{id:"h1",name:"Morning stretch",streak:0,lastDone:null},{id:"h2",name:"Read 10 pages",streak:0,lastDone:null}],shop:[{id:"s1",name:"Episode of anime",cost:30,icon:"📺"},{id:"s2",name:"Cheat meal",cost:60,icon:"🍕"}],daily:{date:null,questKeys:[],done:[],swapsUsed:0},boss:null,bossRecord:{wins:0,losses:0},notice:null,log:[]};
+
+/* ── AUDIO ───────────────────────────────────────────────────────── */
+function useAudio(){
+  const engine=useRef(null),sfxSynth=useRef(null);
+  const[soundOn,setSoundOn]=useState(false);const soundOnRef=useRef(false);
+  const ensureSfx=()=>{if(!sfxSynth.current)sfxSynth.current=new Tone.PolySynth(Tone.Synth,{oscillator:{type:"triangle"},envelope:{attack:.005,decay:.15,sustain:.1,release:.4},volume:-14}).toDestination();};
+  const playSfx=type=>{if(!soundOnRef.current)return;try{ensureSfx();const now=Tone.now(),s=sfxSynth.current;if(type==="complete"){s.triggerAttackRelease("E5","16n",now);s.triggerAttackRelease("G5","16n",now+.1);}else if(type==="levelup"){["C5","E5","G5","C6"].forEach((n,i)=>s.triggerAttackRelease(n,"8n",now+i*.13));}else if(type==="evolve"){["C5","E5","G5","B5","D6"].forEach((n,i)=>s.triggerAttackRelease(n,"8n",now+i*.12));}else if(type==="coin"){s.triggerAttackRelease("B5","16n",now);}else if(type==="penalty"){s.triggerAttackRelease("C3","4n",now);s.triggerAttackRelease("B2","4n",now+.25);}else if(type==="victory"){["G4","C5","E5","G5","C6","E6"].forEach((n,i)=>s.triggerAttackRelease(n,"8n",now+i*.11));}else if(type==="strike"){s.triggerAttackRelease("D4","16n",now);s.triggerAttackRelease("A4","16n",now+.08);}else if(type==="click"){s.triggerAttackRelease("A4","32n",now);}}catch(e){}};
+  const stopMusic=()=>{const e=engine.current;if(!e)return;try{Tone.Transport.stop();Tone.Transport.cancel();e.parts.forEach(p=>p.dispose());e.nodes.forEach(n=>n.dispose());}catch(err){}engine.current=null;};
+  const startMusic=async classId=>{await Tone.start();stopMusic();const conf=MUSIC_CONF[classId]||MUSIC_CONF.samurai,nodes=[],parts=[];const reverb=new Tone.Reverb({decay:7,wet:.55}).toDestination();nodes.push(reverb);const vol=new Tone.Volume(-18).connect(reverb);nodes.push(vol);let lead;if(conf.kind==="flute"){const vib=new Tone.Vibrato(4.5,.12).connect(vol);nodes.push(vib);lead=new Tone.Synth({oscillator:{type:"triangle"},envelope:{attack:.25,decay:.3,sustain:.6,release:2.2}}).connect(vib);}else if(conf.kind==="bell"){lead=new Tone.FMSynth({harmonicity:5.1,modulationIndex:12,envelope:{attack:.01,decay:2.5,sustain:0,release:3},volume:-4}).connect(vol);}else if(conf.kind==="keys"){lead=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:.03,decay:.6,sustain:.2,release:1.6}}).connect(vol);}else if(conf.kind==="pluck"){lead=new Tone.PluckSynth({dampening:3500,resonance:.92}).connect(vol);}else{lead=new Tone.Synth({oscillator:{type:"square"},envelope:{attack:.01,decay:.2,sustain:.15,release:.5},volume:-8}).connect(vol);}nodes.push(lead);const drone=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:3,decay:1,sustain:.8,release:5},volume:-14}).connect(vol);nodes.push(drone);const melody=new Tone.Loop(time=>{if(Math.random()<conf.density){const n=conf.scale[Math.floor(Math.random()*conf.scale.length)];try{lead.triggerAttackRelease(n,conf.dur,time);}catch(e){}}},conf.dur==="8n"?"4n":"2n");melody.start(0);parts.push(melody);const dl2=new Tone.Loop(time=>{try{drone.triggerAttackRelease(conf.drone,"1m",time);}catch(e){}},"2m");dl2.start(0);parts.push(dl2);if(conf.kind==="drum"){const taiko=new Tone.MembraneSynth({volume:-10,pitchDecay:.08}).connect(vol);nodes.push(taiko);const dl3=new Tone.Loop(time=>{try{taiko.triggerAttackRelease("A1","8n",time);if(Math.random()<.4)taiko.triggerAttackRelease("E2","8n",time+Tone.Time("4n").toSeconds());}catch(e){}},"1n");dl3.start(0);parts.push(dl3);}Tone.Transport.bpm.value=conf.bpm;Tone.Transport.start();engine.current={nodes,parts};};
+  const toggleSound=async classId=>{if(soundOn){stopMusic();setSoundOn(false);soundOnRef.current=false;}else{soundOnRef.current=true;setSoundOn(true);try{await startMusic(classId);}catch(e){console.error(e);}}};
+  const switchClassMusic=async classId=>{if(soundOnRef.current){try{await startMusic(classId);}catch(e){}}};
+  useEffect(()=>()=>{stopMusic();if(sfxSynth.current)sfxSynth.current.dispose();},[]);
+  return{soundOn,toggleSound,playSfx,switchClassMusic};
+}
+
+/* ── COMPONENTS ──────────────────────────────────────────────────── */
+function Avatar({cls,level,size=9}){
+  const st=stageIdx(level);
+  return(
+    <div className="avatar-stage" style={{"--cls":cls.color}}>
+      <span className="stage-badge">{cls.stages[st]}</span>
+      {st>=4&&<span className="crown">👑</span>}
+      {st>=1&&<div className="aura aura1"/>}{st>=2&&<div className="aura aura3"/>}{st>=2&&<div className="aura aura2"/>}
+      {st>=3&&<div className="orbit"><i/><i/><i/></div>}{st>=4&&<div className="frame-gold"/>}
+      <div className="sprite-idle"><PixelSprite classId={cls.id} stage={st} size={size}/></div>
+    </div>
+  );
+}
+function Embers({color}){
+  const embers=useMemo(()=>Array.from({length:14},()=>({left:Math.random()*100,size:2+Math.random()*3,dur:9+Math.random()*14,delay:Math.random()*12})),[]);
+  return <React.Fragment>{embers.map((e,i)=><span key={i} className="ember" style={{left:e.left+"%",width:e.size,height:e.size,background:color,boxShadow:"0 0 "+(e.size*2)+"px "+color,animationDuration:e.dur+"s",animationDelay:e.delay+"s"}}/>)}</React.Fragment>;
+}
+function LangToggle({lang,setLang}){
+  return(
+    <div className="lang-row">
+      <button className={"lang-btn"+(lang==="en"?" active":"")} onClick={()=>setLang("en")}>🇬🇧 EN</button>
+      <button className={"lang-btn"+(lang==="de"?" active":"")} onClick={()=>setLang("de")}>🇩🇪 DE</button>
+    </div>
+  );
+}
+
+/* ── ONBOARDING ──────────────────────────────────────────────────── */
+function Onboarding({onFinish,existing,lang,setLang}){
+  const[step,setStep]=useState(existing?"classes":"intro");
+  const[scores,setScores]=useState({});
+  const[showAll,setShowAll]=useState(!!existing);
+  const[chosen,setChosen]=useState(null);
+  const[name,setName]=useState((existing&&existing.name)||"");
+  const[level,setLevel]=useState((existing&&existing.level)||1);
+  const u=UI[lang],questions=OB_Q[lang],classes=getClasses(lang);
+
+  const answer=opt=>{const next=Object.assign({},scores);Object.entries(opt.scores).forEach(([k,v])=>{next[k]=(next[k]||0)+v;});setScores(next);if(step===questions.length-1)setStep("classes");else setStep(step+1);};
+  const ranked=[...classes].sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0));
+  const recommended=ranked.slice(0,2).map(c=>c.id);
+  const visible=showAll?classes:ranked.slice(0,2);
+
+  if(step==="intro"){
+    return(
+      <div className="intro">
+        <div className="intro-logo">LIFE<span>{u.logoSub}</span></div>
+        <div className="intro-heroes">{classes.map(c=><span className="intro-hero" key={c.id} style={{filter:"drop-shadow(0 0 8px "+c.color+"66)"}}><PixelSprite classId={c.id} stage={2} size={4.2}/></span>)}</div>
+        <div className="intro-quote">{u.introQuote}</div>
+        <div className="intro-sub">{u.introSub}</div>
+        <div className="lang-intro">
+          <button className={"lang-intro-btn"+(lang==="en"?" active":"")} onClick={()=>setLang("en")}>🇬🇧 English</button>
+          <button className={"lang-intro-btn"+(lang==="de"?" active":"")} onClick={()=>setLang("de")}>🇩🇪 Deutsch</button>
+        </div>
+        <button className="btn btn-gold press-start" onClick={()=>setStep(0)}>{u.pressStart}</button>
+      </div>
+    );
+  }
+  if(typeof step==="number"){
+    const q=questions[step];
+    return(
+      <div className="ob-wrap"><div className="ob-card">
+        <div className="ob-progress">{questions.map((_,i)=><div key={i} className={"ob-tick"+(i<=step?" on":"")}/>)}</div>
+        <div className="px" style={{fontSize:11,color:"var(--muted)",marginBottom:8}}>{u.qLabel} {step+1} {u.of} {questions.length}</div>
+        <div className="ob-q">{q.q}</div>
+        <div className="ob-opts">{q.options.map((o,i)=><button key={i} className="ob-opt" onClick={()=>answer(o)}>{o.label}</button>)}</div>
+      </div></div>
+    );
+  }
+  if(step==="classes"){
+    return(
+      <div className="ob-wrap"><div className="ob-card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+          <div className="px" style={{fontSize:11,color:"var(--muted)"}}>{u.chooseClass}</div>
+          <LangToggle lang={lang} setLang={setLang}/>
+        </div>
+        <div className="ob-q">{existing?u.pickNewPath:showAll?u.allPaths:u.basedOn}</div>
+        <div className="class-grid">
+          {visible.map(c=>(
+            <div key={c.id} className={"class-card"+(chosen===c.id?" selected":"")} style={{"--cc":c.color}} onClick={()=>setChosen(c.id)} role="button" tabIndex={0} onKeyDown={e=>e.key==="Enter"&&setChosen(c.id)}>
+              {recommended.includes(c.id)&&!existing&&<span className="rec-star">{u.fitBadge}</span>}
+              <div className="cc-head"><PixelSprite classId={c.id} stage={2} size={3.4}/><div><div className="cc-name">{c.name}</div><div className="cc-tag">{c.tagline}</div></div></div>
+              <div className="cc-focus">{c.focus}</div>
+              <div className="cc-focus" style={{marginTop:4}}>{u.path} {c.stages.join(" → ")}</div>
+            </div>
+          ))}
+        </div>
+        <div className="add-row" style={{marginTop:18,justifyContent:"space-between"}}>
+          {!showAll?<button className="btn" onClick={()=>setShowAll(true)}>{u.seeAll}</button>:<span className="small-note" style={{marginTop:8}}>{classes.length} {u.classesAvail}</span>}
+          <button className="btn btn-gold" disabled={!chosen} onClick={()=>setStep("create")}>{u.continueBtn}</button>
+        </div>
+      </div></div>
+    );
+  }
+  const cls=classes.find(c=>c.id===chosen)||classes[0];
+  return(
+    <div className="ob-wrap"><div className="ob-card" style={{"--cls":cls.color}}>
+      <div className="px" style={{fontSize:11,color:"var(--muted)",marginBottom:12}}>{u.createChar}</div>
+      <Avatar cls={cls} level={level}/>
+      <div className="ob-opts" style={{gridTemplateColumns:"1fr"}}>
+        <label style={{fontSize:12,color:"var(--muted)"}}>{u.charName}<input className="inp" style={{width:"100%",marginTop:6,fontSize:16}} value={name} placeholder={cls.name==="Samurai"||cls.name==="Samurai"?"Kazuo":"Ash"} onChange={e=>setName(e.target.value)}/></label>
+        <label style={{fontSize:12,color:"var(--muted)"}}>{u.startLevel}<input className="inp" type="number" min={1} max={60} style={{width:"100%",marginTop:6}} value={level} onChange={e=>setLevel(clamp(parseInt(e.target.value)||1,1,60))}/></label>
+        <div className="small-note">{u.stageAt} {level}: <span style={{color:cls.color}}>{cls.stages[stageIdx(level)]}</span> · {u.rank} {rankFor(level)}</div>
+      </div>
+      <div className="add-row" style={{marginTop:16,justifyContent:"space-between"}}>
+        <button className="btn" onClick={()=>setStep("classes")}>{u.back}</button>
+        <button className="btn btn-gold" disabled={!name.trim()} onClick={()=>onFinish({classId:chosen,name:name.trim(),level})}>{u.beginJourney}</button>
+      </div>
+    </div></div>
+  );
+}
+
+/* ── MAIN APP ────────────────────────────────────────────────────── */
+function LifeQuest(){
+  const[state,setState]=useState(DEFAULT_STATE);
+  const[loaded,setLoaded]=useState(false);
+  const[lang,setLangState]=useState("en");
+  const[toast,setToast]=useState(null);
+  const[changingClass,setChangingClass]=useState(false);
+  const[justDone,setJustDone]=useState(null);
+  const[pickingBoss,setPickingBoss]=useState(false);
+  const[customBoss,setCustomBoss]=useState({name:"",a:"Core",strikes:5,days:7});
+  const[newQuest,setNewQuest]=useState({title:"",area:"Intel",diff:"medium"});
+  const[newHabit,setNewHabit]=useState("");
+  const[newReward,setNewReward]=useState({name:"",cost:50});
+  const saveTimer=useRef(null),toastTimer=useRef(null);
+  const{soundOn,toggleSound,playSfx,switchClassMusic}=useAudio();
+
+  const setLang=l=>{setLangState(l);try{if(window.localStorage)window.localStorage.setItem(LANG_KEY,l);}catch(e){}};
+
+  useEffect(()=>{(async()=>{
+    try{const res=await window.lqStorage.get(STORAGE_KEY);if(res&&res.value){const p=JSON.parse(res.value);setState(s=>Object.assign({},DEFAULT_STATE,p,{daily:Object.assign({},DEFAULT_STATE.daily,p.daily||{}),bossRecord:Object.assign({},DEFAULT_STATE.bossRecord,p.bossRecord||{}),shop:(p.shop||DEFAULT_STATE.shop).filter(it=>it.name!=="Lazy Sunday")}));}}catch(e){}
+    try{const l=window.localStorage&&window.localStorage.getItem(LANG_KEY);if(l==="en"||l==="de")setLangState(l);}catch(e){}
+    setLoaded(true);
+  })();},[]);
+
+  useEffect(()=>{if(!loaded)return;clearTimeout(saveTimer.current);saveTimer.current=setTimeout(async()=>{try{await window.lqStorage.set(STORAGE_KEY,JSON.stringify(state));}catch(e){console.warn("Save skipped:",e);}},500);return()=>clearTimeout(saveTimer.current);},[state,loaded]);
+
+  useEffect(()=>{
+    if(!loaded||!state.player.classId)return;
+    const today=todayStr(),cls=classById(state.player.classId,lang),d=state.daily;
+    const needsRegen=d.questKeys.length>0&&!d.questKeys[0].startsWith(cls.id);
+    if(d.date!==today||d.questKeys.length===0||needsRegen){
+      setState(s=>{
+        let coins=s.player.coins,en=Object.assign({},s.energy),notice=s.notice;
+        if(d.date&&d.date!==today&&!needsRegen){
+          Object.keys(en).forEach(k=>{en[k]=clamp(en[k]+2,0,10);});
+          if(d.questKeys.length>0){const missed=d.questKeys.length-d.done.length;if(missed>0){const lost=missed*5;coins=Math.max(0,coins-lost);en.motivation=clamp(en.motivation-1,0,10);notice=lang==="de"?("⚠ "+missed+" Hauptquest"+(missed>1?"s":"")+" am "+d.date+" nicht erledigt. Strafe: −"+lost+" Münzen, −1 Motivation."):("⚠ "+missed+" main quest"+(missed>1?"s":"")+" unfinished on "+d.date+". Penalty: −"+lost+" coins, −1 Motivation.");setTimeout(()=>playSfx("penalty"),300);}}
+        }
+        const keys=seededPick(cls.quests,4,today+"|"+cls.id).map(i=>cls.id+"-"+i);
+        return Object.assign({},s,{player:Object.assign({},s.player,{coins}),energy:en,notice,daily:{date:today,questKeys:keys,done:[],swapsUsed:0}});
+      });
+    }
+  },[loaded,state.player.classId,state.daily.date,lang]);
+
+  useEffect(()=>{if(!loaded||!state.boss)return;if(state.boss.strikesDone<state.boss.strikes&&daysLeft(state.boss.deadline)<0)bossDefeat(lang==="de"?"Die Deadline ist abgelaufen.":"The deadline passed.");},[loaded,state.boss]);
+
+  const showToast=msg=>{setToast(msg);clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(null),2800);};
+  const{player,energy,areas,sideQuests,habits,shop,daily,boss,bossRecord,log,notice}=state;
+  const u=UI[lang];
+  const cls=player.classId?classById(player.classId,lang):null;
+  const need=xpForLevel(player.level);
+  const cond=conditionOf(energy);
+  const energyMeta=getEnergyMeta(lang);
+  const energyMenu=getEnergyMenu(lang);
+  const radarData=AREA_KEYS.map(a=>({area:areaLabel(a,lang),value:+areaLevel(areas[a]).toFixed(2)}));
+  const quote=cls?cls.quotes[dayOfYear()%cls.quotes.length]:null;
+
+  const dailyQuests=useMemo(()=>{
+    if(!cls||daily.date!==todayStr())return[];
+    return daily.questKeys.map(key=>{const i=parseInt(key.split("-").pop(),10);return cls.quests[i]?Object.assign({},cls.quests[i],{key}):null;}).filter(Boolean);
+  },[cls,daily,lang]);
+
+  const chartData=useMemo(()=>{const days=Array.from({length:10},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(9-i));return d.toISOString().slice(0,10);});return days.map(d=>({day:d.slice(5),xp:log.filter(l=>l.date===d).reduce((s,l)=>s+l.xp,0)}));},[log]);
+
+  const gainXP=(amount,area,opts={})=>{
+    setState(s=>{
+      const mult=opts.raw?1:conditionOf(s.energy).mult,gained=Math.max(1,Math.round(amount*mult));
+      let{level,xp,coins}=s.player;const bs=stageIdx(level);
+      xp+=gained;coins+=Math.round(gained/2);let leveled=false;
+      while(xp>=xpForLevel(level)){xp-=xpForLevel(level);level+=1;leveled=true;}
+      if(leveled){const c=classById(s.player.classId,lang),evolved=stageIdx(level)>bs;setTimeout(()=>{showToast(evolved?("🌟 "+u.evolution+" "+c.stages[stageIdx(level)]+" — Level "+level):("⭐ "+u.levelUp+" Level "+level));playSfx(evolved?"evolve":"levelup");},60);}
+      let en=Object.assign({},s.energy);
+      if(opts.cost){en.focus=clamp(en.focus-1,0,10);if(area==="Physical")en.hp=clamp(en.hp-1,0,10);}
+      return Object.assign({},s,{player:Object.assign({},s.player,{level,xp,coins}),energy:en,areas:area?Object.assign({},s.areas,{[area]:s.areas[area]+gained}):s.areas,log:[...s.log,{date:todayStr(),xp:gained}]});
+    });
+  };
+
+  const loseXP=(amount,area)=>{setState(s=>{let{level,xp}=s.player;xp-=amount;while(xp<0&&level>1){level-=1;xp+=xpForLevel(level);}if(xp<0)xp=0;return Object.assign({},s,{player:Object.assign({},s.player,{level,xp}),areas:area?Object.assign({},s.areas,{[area]:Math.max(0,s.areas[area]-amount)}):s.areas,log:[...s.log,{date:todayStr(),xp:-amount}]});});};
+
+  const completeDaily=q=>{if(daily.done.includes(q.key))return;setState(s=>Object.assign({},s,{daily:Object.assign({},s.daily,{done:[...s.daily.done,q.key]})}));setJustDone(q.key);setTimeout(()=>setJustDone(null),700);gainXP(q.xp,q.a,{cost:true});playSfx("complete");showToast("+"+Math.round(q.xp*cond.mult)+" "+u.xpUnit+" · "+areaLabel(q.a,lang)+(cond.mult!==1?" ("+u[cond.key]+" ×"+cond.mult+")":""));};
+  const swapDaily=q=>{if(daily.swapsUsed>=3||daily.done.includes(q.key))return;const used=daily.questKeys.map(k=>parseInt(k.split("-").pop(),10));const avail=cls.quests.map((_,i)=>i).filter(i=>!used.includes(i));if(!avail.length)return;const pick=avail[Math.floor(Math.random()*avail.length)];setState(s=>Object.assign({},s,{daily:Object.assign({},s.daily,{swapsUsed:s.daily.swapsUsed+1,questKeys:s.daily.questKeys.map(k=>(k===q.key?cls.id+"-"+pick:k))})}));playSfx("click");};
+
+  const toggleSide=q=>{if(q.done){setState(s=>Object.assign({},s,{sideQuests:s.sideQuests.map(x=>x.id===q.id?Object.assign({},x,{done:false}):x)}));return;}setState(s=>Object.assign({},s,{sideQuests:s.sideQuests.map(x=>x.id===q.id?Object.assign({},x,{done:true}):x)}));setJustDone(q.id);setTimeout(()=>setJustDone(null),700);gainXP(q.xp,q.area,{cost:true});playSfx("complete");showToast("+"+Math.round(q.xp*cond.mult)+" "+u.xpUnit+" · "+areaLabel(q.area,lang));};
+  const addSide=()=>{const t=newQuest.title.trim();if(!t)return;setState(s=>Object.assign({},s,{sideQuests:[...s.sideQuests,{id:uid(),title:t,area:newQuest.area,xp:DIFF_KEYS[newQuest.diff].xp,diff:newQuest.diff,done:false}]}));setNewQuest(Object.assign({},newQuest,{title:""}));};
+  const generateSide=()=>{const active=sideQuests.map(q=>q.title);const pool=getSidePool(lang).filter(p=>!active.includes(p.t));if(!pool.length){showToast(lang==="de"?"Alle Quests gesammelt!":"You've collected every quest available!");return;}const pick=pool[Math.floor(Math.random()*pool.length)];setState(s=>Object.assign({},s,{sideQuests:[...s.sideQuests,{id:uid(),title:pick.t,area:pick.a,xp:DIFF_KEYS[pick.d].xp,diff:pick.d,done:false}]}));playSfx("click");showToast("🎲 "+(lang==="de"?"Neue Quest: ":"New quest: ")+pick.t);};
+  const delSide=id=>setState(s=>Object.assign({},s,{sideQuests:s.sideQuests.filter(q=>q.id!==id)}));
+
+  const startBoss=b=>{const deadline=addDays(todayStr(),b.days);setState(s=>Object.assign({},s,{boss:{id:uid(),name:b.name,desc:b.desc,a:b.a,strikes:b.strikes,strikesDone:0,deadline,lastStrike:null}}));setPickingBoss(false);playSfx("strike");showToast("👹 "+b.name+(lang==="de"?" erschienen!":" has appeared! "+b.days+" days."));};
+  const startCustomBoss=()=>{const n=customBoss.name.trim();if(!n)return;startBoss({name:n,desc:lang==="de"?"Eine Herausforderung nach deinen Regeln.":"A challenge of your own making.",a:customBoss.a,strikes:+customBoss.strikes,days:+customBoss.days});setCustomBoss({name:"",a:"Core",strikes:5,days:7});};
+  const strikeBoss=()=>{if(!boss||boss.lastStrike===todayStr())return;const done=boss.strikesDone+1;if(done>=boss.strikes){setState(s=>Object.assign({},s,{boss:null,bossRecord:Object.assign({},s.bossRecord,{wins:s.bossRecord.wins+1})}));gainXP(100,boss.a,{raw:true});playSfx("victory");showToast("🏆 "+boss.name+(lang==="de"?" BESIEGT! +100 EP, +50 Münzen":" DEFEATED! +100 XP, +50 coins"));}else{setState(s=>Object.assign({},s,{boss:Object.assign({},s.boss,{strikesDone:done,lastStrike:todayStr()})}));playSfx("strike");showToast("⚔ "+(lang==="de"?"Treffer! Noch ":"Strike! ")+(boss.strikes-done)+(lang==="de"?" bis zum Sieg.":" to go."));}};
+  const bossDefeat=reason=>{const b=state.boss;if(!b)return;setState(s=>Object.assign({},s,{boss:null,bossRecord:Object.assign({},s.bossRecord,{losses:s.bossRecord.losses+1}),notice:"👹 "+b.name+(lang==="de"?" hat dich besiegt. ":" defeated you. ")+reason+(lang==="de"?" Strafe: −40 EP.":" Penalty: −40 XP.")}));loseXP(40,b.a);playSfx("penalty");};
+
+  const setEnergy=(key,val)=>setState(s=>Object.assign({},s,{energy:Object.assign({},s.energy,{[key]:clamp(val,0,10)})}));
+  const useEnergyItem=item=>{setEnergy(item.stat,energy[item.stat]+item.delta);playSfx("click");showToast(item.icon+" "+item.name+": "+(item.delta>0?"+":"")+item.delta+" "+energyMeta[item.stat].label);};
+
+  const checkHabit=h=>{const today=todayStr();if(h.lastDone===today)return;const y=new Date();y.setDate(y.getDate()-1);const streak=h.lastDone===y.toISOString().slice(0,10)?h.streak+1:1;setState(s=>Object.assign({},s,{habits:s.habits.map(x=>x.id===h.id?Object.assign({},x,{streak,lastDone:today}):x)}));gainXP(10,"Core");playSfx("complete");showToast("🔥 "+h.name+" — "+streak);};
+  const addHabit=()=>{const n=newHabit.trim();if(!n)return;setState(s=>Object.assign({},s,{habits:[...s.habits,{id:uid(),name:n,streak:0,lastDone:null}]}));setNewHabit("");};
+  const generateHabit=()=>{const existing=habits.map(h=>h.name);const pool=[...getHabitPool(lang),...(cls?getClassHabits(lang)[cls.id]||[]:[])].filter(n=>!existing.includes(n));if(!pool.length){showToast(lang==="de"?"Alle Gewohnheiten adoptiert!":"You've adopted every habit available!");return;}const pick=pool[Math.floor(Math.random()*pool.length)];setState(s=>Object.assign({},s,{habits:[...s.habits,{id:uid(),name:pick,streak:0,lastDone:null}]}));playSfx("click");showToast("🎲 "+(lang==="de"?"Neue Gewohnheit: ":"New habit: ")+pick);};
+  const delHabit=id=>setState(s=>Object.assign({},s,{habits:s.habits.filter(h=>h.id!==id)}));
+  const buyReward=item=>{if(player.coins<item.cost)return;setState(s=>Object.assign({},s,{player:Object.assign({},s.player,{coins:s.player.coins-item.cost})}));playSfx("coin");showToast((item.icon||"🎁")+" "+(lang==="de"?"Eingelöst: ":"Redeemed: ")+item.name);};
+  const addReward=()=>{const n=newReward.name.trim();if(!n)return;setState(s=>Object.assign({},s,{shop:[...s.shop,{id:uid(),name:n,cost:clamp(+newReward.cost||10,5,9999),icon:"🎁"}]}));setNewReward({name:"",cost:50});};
+  const delReward=id=>setState(s=>Object.assign({},s,{shop:s.shop.filter(r=>r.id!==id)}));
+  const finishOnboarding=({classId,name,level})=>{setState(s=>{const c=classById(classId,lang),fresh=AREA_KEYS.every(a=>s.areas[a]===0),sa=fresh?Object.fromEntries(AREA_KEYS.map(a=>[a,c.bias[a]*(level+4)])):s.areas;return Object.assign({},s,{player:Object.assign({},s.player,{classId,name,level,xp:changingClass?s.player.xp:0}),areas:sa,daily:{date:null,questKeys:[],done:[],swapsUsed:0}});});setChangingClass(false);switchClassMusic(classId);showToast("⚡ "+classById(classId,lang).name+(lang==="de"?" — der Weg beginnt.":" — the path begins."));};
+
+  if(!loaded)return <div className="lq-root"/>;
+
+  if(!player.classId||changingClass){
+    return(
+      <div className="lq-root">
+        {toast&&<div className="toast">{toast}</div>}
+        <div className="lq-wrap">
+          <div className="lq-topbar">
+            <div className="lq-logo">LIFE<span>QUEST</span></div>
+            <div style={{display:"flex",gap:8,alignItems:"center"}}><LangToggle lang={lang} setLang={setLang}/>{changingClass&&<button className="btn" onClick={()=>setChangingClass(false)}>{u.cancel}</button>}</div>
+          </div>
+          <Onboarding onFinish={finishOnboarding} existing={changingClass?player:null} lang={lang} setLang={setLang}/>
+        </div>
+      </div>
+    );
+  }
+
+  const today=new Date().toLocaleDateString(lang==="de"?"de-DE":"en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const doneCount=dailyQuests.filter(q=>daily.done.includes(q.key)).length;
+  const swapsLeft=3-daily.swapsUsed;
+  const rankIdx=RANKS.filter(r=>player.level>=r.lvl).length-1;
+  const nextRank=RANKS[rankIdx+1];
+
+  return(
+    <div className="lq-root">
+      <Embers color={cls.color}/>
+      {toast&&<div className="toast">{toast}</div>}
+      <div className="lq-wrap">
+        <div className="lq-topbar">
+          <div className="lq-logo">LIFE<span>QUEST</span></div>
+          <div className="lq-date">
+            {today}
+            <LangToggle lang={lang} setLang={setLang}/>
+            <button className="btn btn-mini" onClick={()=>toggleSound(cls.id)}>{soundOn?u.musicOn:u.musicOff}</button>
+          </div>
+        </div>
+
+        {notice&&<div className="notice"><span style={{flex:1}}>{notice}</span><button className="quest-del" onClick={()=>setState(s=>Object.assign({},s,{notice:null}))}>{u.dismiss}</button></div>}
+
+        <div className="cond-strip">
+          <span className="cond-label" style={{color:cond.color}}>{u.condPrefix} {u[cond.key]}</span>
+          <span className="cond-label" style={{color:cond.color}}>×{cond.mult} {u.xpUnit}</span>
+          <span className="cond-note">{u.condNote.replace("{avg}",cond.avg.toFixed(1))}</span>
+        </div>
+
+        <div className="grid g-energy">
+          {Object.entries(energyMeta).map(([key,meta])=>{const v=energy[key];return(
+            <div className="energy-card" key={key} style={{boxShadow:"0 0 0 1px "+meta.color+"22 inset"}}>
+              <div className="energy-head"><span className="energy-name">{meta.icon} {meta.label}</span><span className="energy-val" style={{color:meta.color}}>{v}/10</span></div>
+              <div className="seg-row">{Array.from({length:10},(_,i)=><div key={i} className="seg" onClick={()=>setEnergy(key,i+1)} style={i<v?{background:meta.color,boxShadow:"0 0 6px "+meta.color+"88",borderColor:"transparent"}:{}}/>)}</div>
+              <div className="energy-tip">{meta.desc}</div>
+              <div className="energy-btns"><button className="btn btn-mini" onClick={()=>setEnergy(key,v-1)}>−</button><button className="btn btn-mini" onClick={()=>setEnergy(key,v+1)}>+</button></div>
+            </div>
+          );})}
+        </div>
+
+        <div className="grid g-main">
+          <div className="panel" style={{"--cls":cls.color}}>
+            <div className="panel-title"><span className="dot"/> {u.playerId}<button className="btn btn-mini" style={{marginLeft:"auto"}} onClick={()=>setChangingClass(true)}>{u.changeClass}</button></div>
+            <Avatar cls={cls} level={player.level}/>
+            <input className="player-name" value={player.name} onChange={e=>setState(s=>Object.assign({},s,{player:Object.assign({},s.player,{name:e.target.value})}))}/>
+            <div className="class-line"><span style={{color:cls.color}}>{cls.icon} {cls.name}</span>·<span>{cls.stages[stageIdx(player.level)]}</span>·<span>{stageIdx(player.level)>=4?u.finalForm:u.evolvesAt+" "+((stageIdx(player.level)+1)*5)}</span></div>
+            <div className="lvl-row"><div className="px" style={{fontSize:14}}>LEVEL {player.level}</div><div className="rank-badge">{rankFor(player.level)}</div></div>
+            <div className="xp-bar"><div className="xp-fill" style={{width:(player.xp/need)*100+"%"}}/></div>
+            <div className="xp-label"><span>{u.xpUnit}</span><span>{player.xp}/{need}</span></div>
+            <div className="rank-ladder">{RANKS.map((r,i)=><div key={r.r} className={"rank-step"+(i<rankIdx?" reached":"")+(i===rankIdx?" current":"")}>{r.r}<small>Lv{r.lvl}</small></div>)}</div>
+            {nextRank&&<div className="small-note">{u.rankNext.replace("{r}",nextRank.r).replace("{lvl}",nextRank.lvl).replace("{w}",bossRecord.wins).replace("{l}",bossRecord.losses)}</div>}
+            <div className="coin-row">🪙 {player.coins} <span style={{color:"var(--muted)",fontSize:10}}>{u.coins}</span></div>
+            {quote&&<div className="quote-box">"{quote.q}"<span className="quote-by">— {quote.by}</span></div>}
+          </div>
+
+          <div className="panel" style={{display:"flex",flexDirection:"column"}}>
+            <div className="panel-title"><span className="dot"/> {u.masteryRadar} <span style={{marginLeft:"auto"}}>{u.areaLevels}</span></div>
+            <div style={{flex:1,minHeight:300}}><MasteryRadar data={radarData} color={cls.color}/></div>
+            <div style={{marginTop:6}}>{AREA_KEYS.map(a=>{const lv=areaLevel(areas[a]);return(<div className="stat-line" key={a}><span className="stat-name">{areaLabel(a,lang)}</span><div className="stat-track"><div className="stat-fillbar" style={{width:(lv/10)*100+"%",background:AREA_COLORS[a]}}/></div><span className="stat-num" style={{color:AREA_COLORS[a]}}>Lv {lv.toFixed(1)}</span></div>);})}</div>
+            <div className="small-note">{u.masteryNote}</div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-title"><span className="dot"/> {u.energyMenu}</div>
+            <div className="em-grid">{energyMenu.map((item,i)=><button className="em-btn" key={i} onClick={()=>useEnergyItem(item)}><span>{item.icon}</span>{item.name}<span className="em-delta" style={{color:item.delta>0?energyMeta[item.stat].color:"#FF6B81"}}>{item.delta>0?"+":""}{item.delta}</span></button>)}</div>
+            <div style={{marginTop:18}}>
+              <div className="panel-title"><span className="dot"/> {u.xpChart}</div>
+              <div style={{height:120}}><XPLine data={chartData}/></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel boss-panel" style={{marginTop:14}}>
+          <div className="panel-title"><span className="dot" style={{background:"#FF6B81",boxShadow:"0 0 8px #FF6B81"}}/> {u.bossFight}<span style={{marginLeft:"auto",color:"var(--muted)"}}>{u.bossSubtitle}</span></div>
+          {boss?(
+            <React.Fragment>
+              <div className="boss-head">
+                <span className="boss-skull">👹</span>
+                <div style={{flex:1,minWidth:200}}><div className="boss-name">{boss.name}</div><div className="boss-desc">{boss.desc}</div></div>
+                <button className="btn btn-gold" onClick={strikeBoss} disabled={boss.lastStrike===todayStr()}>{boss.lastStrike===todayStr()?u.strikeToday:u.strikeBtn}</button>
+                <button className="btn btn-mini btn-red" onClick={()=>bossDefeat(lang==="de"?"Du hast dich zurückgezogen.":"You retreated.")}>{u.retreatBtn}</button>
+              </div>
+              <div className="boss-hp"><div className="boss-hp-fill" style={{width:((boss.strikes-boss.strikesDone)/boss.strikes)*100+"%"}}/></div>
+              <div className="boss-meta"><span>{u.bossHp}: {boss.strikes-boss.strikesDone}/{boss.strikes}</span><span>{Math.max(0,daysLeft(boss.deadline))} {u.daysLeft}</span></div>
+              <div className="small-note">{u.bossNote}</div>
+            </React.Fragment>
+          ):pickingBoss?(
+            <React.Fragment>
+              <div className="boss-pick">{cls.bosses.map((b,i)=><div className="boss-opt" key={i} onClick={()=>startBoss(b)} role="button" tabIndex={0} onKeyDown={e=>e.key==="Enter"&&startBoss(b)}><div className="boss-opt-name">👹 {b.name}</div><div className="boss-opt-desc">{b.desc}</div><div className="boss-opt-meta">{b.strikes} {u.strikes} · {b.days} {u.days} · {areaLabel(b.a,lang)}</div></div>)}</div>
+              <div className="add-row" style={{marginTop:14}}>
+                <input className="inp inp-grow" placeholder={u.bossCustom} value={customBoss.name} onChange={e=>setCustomBoss(Object.assign({},customBoss,{name:e.target.value}))} onKeyDown={e=>e.key==="Enter"&&startCustomBoss()}/>
+                <select className="inp" value={customBoss.a} onChange={e=>setCustomBoss(Object.assign({},customBoss,{a:e.target.value}))}>{AREA_KEYS.map(a=><option key={a} value={a}>{areaLabel(a,lang)}</option>)}</select>
+                <select className="inp" value={customBoss.strikes} onChange={e=>setCustomBoss(Object.assign({},customBoss,{strikes:e.target.value}))}>{[3,5,7].map(n=><option key={n} value={n}>{n} {u.strikes}</option>)}</select>
+                <select className="inp" value={customBoss.days} onChange={e=>setCustomBoss(Object.assign({},customBoss,{days:e.target.value}))}>{[3,7,14].map(n=><option key={n} value={n}>{n} {u.days}</option>)}</select>
+                <button className="btn btn-gold" onClick={startCustomBoss}>{u.bossSubmit}</button>
+              </div>
+              <div className="add-row"><button className="btn btn-mini" onClick={()=>setPickingBoss(false)}>{u.cancel}</button></div>
+            </React.Fragment>
+          ):(
+            <div className="boss-head">
+              <span className="boss-skull" style={{opacity:.5}}>👹</span>
+              <div style={{flex:1}}><div className="boss-desc">{u.noBoss}</div></div>
+              <button className="btn btn-gold" onClick={()=>setPickingBoss(true)}>{u.summonBtn}</button>
+            </div>
+          )}
+        </div>
+
+        <div className="panel" style={{marginTop:14}}>
+          <div className="panel-title"><span className="dot"/> {u.todayMainQuests} · {cls.name}<span style={{marginLeft:"auto",color:"var(--gold)"}}>{doneCount}/{dailyQuests.length}</span><span style={{marginLeft:10,color:swapsLeft>0?"var(--muted)":"#FF6B81"}}>⇄ {swapsLeft} {u.swapsLeft}</span></div>
+          <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))"}}>
+            {dailyQuests.map(q=>{const done=daily.done.includes(q.key);return(
+              <div className={"quest"+(done?" done":"")+(justDone===q.key?" just-done":"")} key={q.key} style={{marginBottom:0}}>
+                <button className="quest-check" onClick={()=>completeDaily(q)} style={done?{background:cls.color+"33",borderColor:cls.color}:{}}>{done?"✔":""}</button>
+                <div className="quest-body"><div className="quest-title" style={done?{textDecoration:"line-through"}:{}}>{q.t}</div><div className="quest-why">📎 {q.why}</div><div className="quest-meta"><span className="tag" style={{background:AREA_COLORS[q.a]+"22",color:AREA_COLORS[q.a]}}>{areaLabel(q.a,lang)}</span></div></div>
+                <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}><span className="xp-chip">+{q.xp}</span>{!done&&swapsLeft>0&&<button className="quest-swap" onClick={()=>swapDaily(q)}>⇄</button>}</div>
+              </div>
+            );})}
+          </div>
+          <div className="small-note">{u.questNote}</div>
+        </div>
+
+        <div className="grid g-bottom">
+          <div className="panel">
+            <div className="panel-title"><span className="dot"/> {u.sideQuests}<button className="btn btn-mini" style={{marginLeft:"auto"}} onClick={generateSide}>{u.generate}</button></div>
+            {sideQuests.length===0&&<div className="empty">{u.emptyQuests}</div>}
+            {sideQuests.filter(q=>!q.done).map(q=>(
+              <div className={"quest"+(justDone===q.id?" just-done":"")} key={q.id}>
+                <button className="quest-check" onClick={()=>toggleSide(q)}/>
+                <div className="quest-body"><div className="quest-title">{q.title}</div><div className="quest-meta"><span className="tag" style={{background:AREA_COLORS[q.area]+"22",color:AREA_COLORS[q.area]}}>{areaLabel(q.area,lang)}</span>{q.diff&&<span className="tag" style={{background:"#ffffff10",color:"var(--muted)"}}>{diffLabel(q.diff,lang)}</span>}</div></div>
+                <span className="xp-chip">+{q.xp}</span><button className="quest-del" onClick={()=>delSide(q.id)}>✕</button>
+              </div>
+            ))}
+            {sideQuests.filter(q=>q.done).map(q=>(
+              <div className="quest done" key={q.id}>
+                <button className="quest-check" onClick={()=>toggleSide(q)}>✔</button>
+                <div className="quest-body"><div className="quest-title" style={{textDecoration:"line-through"}}>{q.title}</div></div>
+                <button className="quest-del" onClick={()=>delSide(q.id)}>✕</button>
+              </div>
+            ))}
+            <div className="add-row">
+              <input className="inp inp-grow" placeholder={u.writeOwn} value={newQuest.title} onChange={e=>setNewQuest(Object.assign({},newQuest,{title:e.target.value}))} onKeyDown={e=>e.key==="Enter"&&addSide()}/>
+              <select className="inp" value={newQuest.area} onChange={e=>setNewQuest(Object.assign({},newQuest,{area:e.target.value}))}>{AREA_KEYS.map(a=><option key={a} value={a}>{areaLabel(a,lang)}</option>)}</select>
+              <select className="inp" value={newQuest.diff} onChange={e=>setNewQuest(Object.assign({},newQuest,{diff:e.target.value}))}>{Object.entries(DIFF_KEYS).map(([k])=><option key={k} value={k}>{diffLabel(k,lang)} (+{DIFF_KEYS[k].xp})</option>)}</select>
+              <button className="btn btn-gold" onClick={addSide}>{u.addBtn}</button>
+            </div>
+            <div className="small-note">{u.xpNote}</div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-title"><span className="dot"/> {u.dailyHabits}<button className="btn btn-mini" style={{marginLeft:"auto"}} onClick={generateHabit}>{u.generateHabit}</button></div>
+            {habits.length===0&&<div className="empty">{u.emptyHabits}</div>}
+            {habits.map(h=>{const doneToday=h.lastDone===todayStr();return(
+              <div className="habit" key={h.id}>
+                <button className="quest-check" onClick={()=>checkHabit(h)} disabled={doneToday} style={doneToday?{background:"#6BE58E33",borderColor:"#6BE58E"}:{}}>{doneToday?"✔":""}</button>
+                <div className="quest-body"><div className="quest-title">{h.name}</div><div className="quest-meta"><span className="streak">🔥 {h.streak} {u.streakLabel}</span>{doneToday&&<span style={{color:"#6BE58E"}}>{u.doneToday}</span>}</div></div>
+                <button className="quest-del" onClick={()=>delHabit(h.id)}>✕</button>
+              </div>
+            );})}
+            <div className="add-row">
+              <input className="inp inp-grow" placeholder={u.newHabit} value={newHabit} onChange={e=>setNewHabit(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHabit()}/>
+              <button className="btn btn-gold" onClick={addHabit}>{u.addBtn}</button>
+            </div>
+            <div className="small-note">{u.habitNote}</div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-title"><span className="dot"/> {u.rewardShop}<span style={{marginLeft:"auto",color:"var(--gold)"}}>🪙 {player.coins}</span></div>
+            {shop.map(item=>(
+              <div className="shop-item" key={item.id}>
+                <span style={{fontSize:18}}>{item.icon||"🎁"}</span>
+                <div className="quest-body"><div className="quest-title">{item.name}</div></div>
+                <button className="btn btn-mini" disabled={player.coins<item.cost} onClick={()=>buyReward(item)}>🪙 {item.cost}</button>
+                <button className="quest-del" onClick={()=>delReward(item.id)}>✕</button>
+              </div>
+            ))}
+            <div className="add-row">
+              <input className="inp inp-grow" placeholder={u.newReward} value={newReward.name} onChange={e=>setNewReward(Object.assign({},newReward,{name:e.target.value}))} onKeyDown={e=>e.key==="Enter"&&addReward()}/>
+              <input className="inp" type="number" style={{width:80}} value={newReward.cost} onChange={e=>setNewReward(Object.assign({},newReward,{cost:e.target.value}))}/>
+              <button className="btn btn-gold" onClick={addReward}>{u.addBtn}</button>
+            </div>
+            <div className="small-note">{u.coinNote}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<LifeQuest/>);
+</script>
+</body>
+</html>
